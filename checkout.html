@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Rice Bowl Monster</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #374151;
+            --muted: #6b7280;
+            --primary: #4C2A85;
+            --primary-text: #ffffff;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .checkout-header {
+            background: var(--card);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .checkout-header .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .checkout-header h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+        main {
+            padding: 16px;
+        }
+        .summary-card {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .summary-card-header {
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .summary-card-content {
+            padding: 16px;
+        }
+        .checkout-item { display: flex; gap: 12px; margin-bottom: 16px; }
+        .checkout-item:last-child { margin-bottom: 0; }
+        .checkout-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+        .checkout-item-info { flex-grow: 1; }
+        .checkout-item-info h4 { margin: 0 0 4px; font-size: 14px; }
+        .checkout-item-info .price { font-size: 13px; color: var(--muted); }
+        .checkout-item-note {
+            font-size: 12px;
+            color: #888;
+            background-color: #f9f9f9;
+            border-left: 3px solid var(--primary);
+            padding: 6px 8px;
+            margin-top: 6px;
+            border-radius: 0 4px 4px 0;
+        }
+        .checkout-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .checkout-item-actions .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2px;
+        }
+        .checkout-item-actions .quantity-btn { background: #f3f4f6; border: none; width: 26px; height: 26px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .checkout-item-actions .quantity { font-weight: bold; min-width: 15px; text-align: center; }
+        .checkout-item-controls { display: flex; align-items: center; gap: 8px; }
+        .checkout-item-controls .quantity { font-weight: bold; }
+        .total-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .payment-details {
+            display: grid;
+            gap: 8px;
+            padding-bottom: 16px;
+            font-size: 14px;
+        }
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+        }
+        .payment-row .label { color: var(--muted); }
+        .order-note-section textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            min-height: 60px;
+        }
+        .order-type-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            font-weight: 600;
+        }
+        .empty-cart { text-align: center; padding: 40px 20px; color: var(--muted); }
+        .btn-order {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #5a2d9a);
+            color: var(--primary-text);
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+        /* [BARU] Style untuk input nomor meja yang terintegrasi */
+        #table-number-section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: -8px; /* Sedikit tumpang tindih dengan kartu di atasnya */
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: none; /* Sembunyi secara default */
+        }
+        #table-number-section input {
+            width: 100%; border: 1px solid var(--border); border-radius: 8px;
+            padding: 12px; font-size: 16px; margin-top: 8px;
+        }
+
+        .popup-box {
+            background: white; padding: 24px; border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 90%;
+            max-width: 380px; text-align: left; transform: scale(0.9);
+            transition: transform 0.2s ease;
+        }
+
+        /* [DIUBAH] Membuat kartu tipe pesanan terlihat bisa diklik */
+        .order-type-card {
+            cursor: default; /* Tidak bisa diklik lagi */
+            display: block; /* Mengubah dari flex ke block */
+        }
+        /* [BARU] Style untuk baris nomor meja */
+        #table-number-display {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .order-type-card::after {
+            content: ''; /* Menghapus panah '›' */
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="checkout-header">
+        <button class="back-btn" onclick="history.back()">‹</button>
+        <h1>Detail Pesanan</h1>
+    </header>
+
+    <main>
+        <div class="order-type-card" id="orderTypeCard">
+            <span id="order-type-text">Tipe Pesanan: Makan di Tempat</span>
+            <div id="table-number-display">(Meja #)</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-card-header">
+                <span>Ringkasan Pesanan</span>
+                <span style="font-size: 14px; color: var(--muted); font-weight: 500;" id="item-count-info"></span></div>
+            <div class="summary-card-content" id="checkout-items-container">
+                <!-- Item akan dirender di sini -->
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-card-header">Catatan Pesanan</div>
+            <div class="summary-card-content order-note-section">
+                <textarea id="overall-note" placeholder="Misal: Tolong sendoknya dibanyakin ya..."></textarea>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-card-header">Rincian Pembayaran</div>
+            <div class="summary-card-content">
+                <div class="payment-details">
+                    <div class="payment-row">
+                        <span class="label">Subtotal</span>
+                        <span id="checkout-subtotal">Rp 0</span>
+                    </div>
+                    <div class="payment-row" id="discount-row">
+                        <span class="label">Diskon</span>
+                        <span id="checkout-diskon" style="color: #16a34a;">- Rp 0</span>
+                    </div>
+                    <div class="payment-row">
+                        <span class="label">PPN (10%)</span>
+                        <span id="checkout-ppn">Rp 0</span>
+                    </div>
+                </div>
+                <div class="total-section">
+                    <span>Total Pembayaran</span>
+                    <span id="checkout-total">Rp 0</span>
+                </div>
+                <button class="btn-order" id="processOrderBtn">Lanjutkan ke Pembayaran</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let cart = [];
+        const PPN_RATE = 0.10;
+
+        // [DIUBAH] Detail pesanan sekarang diambil dari localStorage
+        let orderDetails = JSON.parse(localStorage.getItem('rbm_order_details')) || { type: 'Dine-in', tableNumber: '' };
+        let userInfo = JSON.parse(localStorage.getItem('rbm_user')) || {};
+
+        function parsePrice(priceString) {
+            if (!priceString) return 0;
+            return parseFloat(priceString.replace(/[^0-9]/g, ''));
+        }
+
+        function formatPrice(price) {
+            return `Rp ${Math.round(price).toLocaleString('id-ID')}`;
+        }
+
+        function saveCart() {
+            localStorage.setItem('rbm_cart', JSON.stringify(cart));
+        }
+
+        function renderCheckout() {
+            const container = document.getElementById('checkout-items-container');
+            const subtotalEl = document.getElementById('checkout-subtotal');
+            const ppnEl = document.getElementById('checkout-ppn');
+            const totalEl = document.getElementById('checkout-total');
+            const diskonEl = document.getElementById('checkout-diskon');
+            const diskonRow = document.getElementById('discount-row');
+            const itemCountInfoEl = document.getElementById('item-count-info');
+            const processOrderBtn = document.getElementById('processOrderBtn');
+
+            if (cart.length === 0) {
+                document.querySelector('main').innerHTML = `
+                    <div class="summary-card">
+                        <div class="summary-card-content" id="checkout-items-container">
+                            <div class="empty-cart">🛒<p>Keranjang Anda kosong.</p><a href="index.html">Kembali ke menu</a></div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let subtotal = 0;
+            let totalItems = 0;
+
+            container.innerHTML = cart.map(item => {
+                const itemTotal = parsePrice(item.price) * item.quantity;
+                subtotal += itemTotal;
+                totalItems += item.quantity;
+
+                return `
+                    <div class="checkout-item">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="checkout-item-info">
+                            <h4>${item.name}</h4>
+                            <span class="price">${item.price}</span>
+                            <div class="checkout-item-actions">
+                                <div class="quantity-controls">
+                                    <button class="quantity-btn" onclick="updateQuantity('${item.name}', -1)">-</button>
+                                    <span class="quantity">${item.quantity}</span>
+                                    <button class="quantity-btn" onclick="updateQuantity('${item.name}', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="checkout-item-note" style="margin-top: 10px;">
+                                <input type="text" placeholder="Tambah catatan..." value="${item.note || ''}" onchange="updateNote('${item.name}', this.value)" style="border:none; background:transparent; width:100%; font-size:12px;">
+                            </div>
+                        </div>
+                        <div class="checkout-item-controls">
+                            <span class="quantity">${formatPrice(itemTotal)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Diskon dikosongkan untuk sementara
+            let discountAmount = 0;
+            
+            const ppn = (subtotal - discountAmount) * PPN_RATE;
+            const total = subtotal - discountAmount + ppn;
+
+            subtotalEl.textContent = formatPrice(subtotal);
+            diskonEl.textContent = `- ${formatPrice(discountAmount)}`;
+            ppnEl.textContent = formatPrice(ppn);
+            totalEl.textContent = formatPrice(total);
+            itemCountInfoEl.textContent = `${totalItems} item`;
+        }
+
+        function updateQuantity(itemName, change) {
+            const item = cart.find(i => i.name === itemName);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.name !== itemName);
+                }
+            }
+            saveCart();
+            renderCheckout();
+        }
+
+        function updateNote(itemName, note) {
+            const item = cart.find(i => i.name === itemName);
+            if (item) {
+                item.note = note;
+            }
+            saveCart();
+        }
+
+        // [DIUBAH] Fungsi ini sekarang hanya menyimpan data dan mengarahkan ke halaman pembayaran
+        function proceedToPayment() {
+            const overallNote = document.getElementById('overall-note').value;
+            const subtotal = cart.reduce((sum, item) => sum + parsePrice(item.price) * item.quantity, 0);
+            let discountAmount = 0; // Diskon dikosongkan untuk sementara
+            const ppn = (subtotal - discountAmount) * PPN_RATE;
+            const total = subtotal - discountAmount + ppn;
+
+            // Simpan semua informasi yang relevan ke localStorage untuk digunakan di halaman pembayaran
+            const paymentInfo = {
+                subtotal,
+                discountAmount,
+                ppn, 
+                total,
+                overallNote
+            };
+            localStorage.setItem('rbm_payment_info', JSON.stringify(paymentInfo));
+
+            // Arahkan ke halaman pembayaran
+            window.location.href = 'payment.html';
+        }
+
+        function saveOrderDetails() {
+            localStorage.setItem('rbm_order_details', JSON.stringify(orderDetails));
+        }
+
+        // [DIUBAH] Fungsi untuk menampilkan detail pesanan (tidak bisa diubah)
+        function displayOrderDetails() {
+            const orderTypeText = document.getElementById('order-type-text');
+            const tableNumberDisplay = document.getElementById('table-number-display');
+
+            // Paksa tipe pesanan menjadi Dine-in
+            orderDetails.type = 'Dine-in';
+            saveOrderDetails();
+
+            orderTypeText.textContent = 'Tipe Pesanan: Makan di Tempat';
+
+            if (orderDetails.tableNumber) {
+                tableNumberDisplay.textContent = `(Meja #${orderDetails.tableNumber})`;
+                tableNumberDisplay.style.display = 'block';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartData = localStorage.getItem('rbm_cart');
+            cart = cartData ? JSON.parse(cartData) : [];
+            renderCheckout();
+            
+            // [DIUBAH] Event listener untuk tombol pembayaran
+            const processBtn = document.getElementById('processOrderBtn');
+            if (processBtn) {
+                processBtn.addEventListener('click', proceedToPayment);
+            }
+            displayOrderDetails(); // Panggil fungsi untuk menampilkan detail pesanan
+        });
+    </script>
+
+</body>
+</html>

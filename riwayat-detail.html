@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Riwayat - Rice Bowl Monster</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f3f4f6; --card: #ffffff; --text: #374151; --muted: #6b7280;
+            --primary: #4C2A85; --primary-text: #ffffff; --border: #e5e7eb;
+            --status-unpaid: #ef4444; --status-paid: #22c55e; --status-process: #f97316;
+            --status-ready: #3b82f6; --status-done: #8b5cf6; --status-inactive: #d1d5db;
+        }
+        body { background-color: var(--bg); }
+        main { padding: 16px; }
+        .detail-card {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .detail-card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .detail-card-body {
+            padding: 16px;
+        }
+        .status-tracker {
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            font-size: 10px;
+            text-align: center;
+            gap: 4px;
+        }
+        .status-step {
+            color: var(--status-inactive);
+            font-weight: 600;
+        }
+        .status-step.active {
+            color: var(--text);
+        }
+        /* [BARU] Style untuk QRIS di atas struk */
+        .qris-container {
+            text-align: center; padding: 16px; margin-bottom: 16px;
+        }
+        .qris-container img { max-width: 220px; border-radius: 8px; border: 4px solid var(--border); }
+        .receipt-box {
+            background: #f9fafb;
+            border: 1px dashed var(--muted);
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            color: #333;
+            border-radius: 8px;
+        }
+        .receipt-box .header { text-align: center; margin-bottom: 15px; }
+        .receipt-box .header h4 { margin: 0 0 4px 0; font-size: 16px; }
+        .receipt-box .header p { margin: 0; font-size: 12px; }
+        .receipt-box .item-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+        .receipt-box .item-name { flex-grow: 1; }
+        .receipt-box .item-price { white-space: nowrap; }
+        .receipt-box .totals-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
+        .receipt-box hr { border: none; border-top: 1px dashed #ccc; margin: 15px 0; }
+        .receipt-box .footer { text-align: center; margin-top: 15px; font-size: 12px; }
+        .btn-action {
+            display: block;
+            width: 100%;
+            background: var(--primary);
+            color: var(--primary-text);
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+        /* [BARU] Style untuk grup tombol aksi */
+        .action-buttons-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .btn-secondary {
+            flex: 1;
+            background-color: #e5e7eb;
+            color: var(--text);
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+        }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    </style>
+</head>
+<body>
+
+    <header class="app-header simple">
+        <a href="riwayat.html" class="back-btn" aria-label="Kembali">❮</a>
+        <h1 class="page-title">Detail Pesanan</h1>
+    </header>
+
+    <main class="content with-bottom-nav">
+        <div id="detail-container">
+            <!-- Konten detail akan dirender di sini -->
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a class="bottom-link" href="index.html"> <span class="icon">🏠</span> <span>Home</span> </a>
+        <a class="bottom-link" href="tukarpoint.html"> <span class="icon">🎁</span> <span>Tukar Poin</span> </a>
+        <a class="bottom-link active" href="riwayat.html"> <span class="icon">🧾</span> <span>Riwayat</span> </a>
+        <a class="bottom-link" href="lokasi.html"> <span class="icon">📍</span> <span>Lokasi</span> </a>
+        <a class="bottom-link" href="akun.html"> <span class="icon">👤</span> <span>Akun</span> </a>
+    </nav>
+
+    <!-- [BARU] Elemen audio untuk notifikasi pesanan siap -->
+    <audio id="order-ready-sound" src="notification_ready.mp3" preload="auto"></audio>
+
+    <!-- [BARU] Tambahkan Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        function formatPrice(price) {
+            return `Rp ${Math.round(price).toLocaleString('id-ID')}`;
+        }
+
+        // Fungsi ini tidak digunakan di halaman ini, tapi kita biarkan saja
+        function orderAgain(order) {
+            localStorage.setItem('rbm_cart', JSON.stringify(order.items));
+            localStorage.setItem('rbm_payment_info', JSON.stringify(order.payment));
+            localStorage.setItem('rbm_order_details', JSON.stringify(order.details));
+            window.location.href = 'payment.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let history = JSON.parse(localStorage.getItem('rbm_order_history') || '[]');
+            const userInfo = JSON.parse(localStorage.getItem('rbm_user') || '{}');
+            const container = document.getElementById('detail-container');
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('id');
+
+            if (!orderId) {
+                container.innerHTML = `<div class="detail-card empty-state"><h3>ID Pesanan tidak ditemukan.</h3></div>`;
+                return;
+            }
+
+            // [DIUBAH] Fungsi untuk merender detail pesanan, sekarang menerima objek 'order'
+            function renderOrderDetail(order) {
+                // const order = history.find(o => o.id === orderId); // Tidak lagi mencari dari history
+
+                if (!order) {
+                    container.innerHTML = `<div class="detail-card empty-state"><h3>Pesanan dengan ID ${orderId} tidak ditemukan.</h3></div>`;
+                    return;
+                }
+                
+                // [DIUBAH] Menyamakan alur status dengan aplikasi kasir
+                const status = order.status || 'Baru';
+                const allStatuses = ['Baru', 'Sudah Dibayar', 'Diproses', 'Siap Diambil', 'Selesai'];
+                const currentStatusIndex = allStatuses.findIndex(s => s.toLowerCase() === status.toLowerCase() || (s === 'Baru' && status.toLowerCase() === 'belum dibayar'));
+                
+                const statusTrackerHtml = allStatuses.map((step, index) => {
+                    // Mengganti 'Baru' menjadi 'Belum Dibayar' dan 'Diproses' menjadi 'Proses di Dapur' untuk tampilan
+                    let displayStep = step;
+                    if (step === 'Baru') displayStep = 'Belum<br>Dibayar';
+                    if (step === 'Diproses') displayStep = 'Proses<br>di Dapur';
+
+                    return `
+                        <div class="status-step ${index <= currentStatusIndex ? 'active' : ''}">
+                            ${displayStep.replace(' ', '<br>')}
+                        </div>
+                        ${index < allStatuses.length - 1 ? `<div class="status-step ${index <= currentStatusIndex - 1 ? 'active' : ''}">›</div>` : ''}
+                    `;
+                }).join('');
+
+                let qrisDisplayHtml = '';
+                if (order.payment?.method === 'QRIS' && (status.toLowerCase() === 'baru' || status.toLowerCase() === 'belum dibayar')) {
+                    qrisDisplayHtml = `
+                        <div class="qris-container">
+                            <img src="qris.png" alt="QRIS Code">
+                        </div>`;
+                }
+
+                const { subtotal, discountAmount, ppn, total } = order.payment;
+                const tableNumber = order.details.tableNumber || 'N/A';
+                let billItemsHtml = '';
+                order.items.forEach(item => {
+                    billItemsHtml += `
+                        <div class="item-row">
+                            <span class="item-name">${item.quantity}x ${item.name}</span>
+                            <span class="item-price">${formatPrice(parseFloat(item.price.replace(/[^0-9]/g, '')) * item.quantity)}</span>
+                        </div>
+                    `;
+                });
+
+                const receiptHtml = `
+                    <div class="receipt-box">
+                        <div class="header">
+                            <h4>${order.outlet?.name || 'Rice Bowl Monster'}</h4>
+                            <p>${new Date(order.date).toLocaleString('id-ID')}</p>
+                            <p>Tipe: ${order.details.type === 'Dine-in' ? `Makan di Tempat (Meja ${tableNumber})` : 'Bawa Pulang'}</p>
+                            <p>ID: ${order.id}</p>
+                        </div>
+                        <hr>
+                        ${billItemsHtml}
+                        <hr>
+                        <div class="totals-row"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
+                        <div class="totals-row"><span>Diskon</span><span>- ${formatPrice(discountAmount)}</span></div>
+                        <div class="totals-row"><span>PPN 10%</span><span>${formatPrice(ppn)}</span></div>
+                        <hr>
+                        <div class="totals-row" style="font-size: 16px; margin-bottom: 8px;"><span>TOTAL</span><span>${formatPrice(total)}</span></div>
+                        <div class="totals-row" style="font-size: 12px; font-weight: normal; color: var(--muted);"><span>Metode Bayar</span><span>${order.payment?.method || 'N/A'}</span></div>
+                        <div class="footer">** Terima Kasih **</div>
+                    </div>
+                `;
+
+                let actionButtonsHtml = '';
+                if (status.toLowerCase() === 'baru' || status.toLowerCase() === 'belum dibayar') {
+                    actionButtonsHtml = `<button class="btn-action" id="changePaymentBtn" style="margin-top: 16px;">Ubah Metode</button>`;
+                }
+
+                container.innerHTML = `
+                    <div class="detail-card">
+                        <div class="detail-card-header">
+                            <div class="status-tracker">${statusTrackerHtml}</div>
+                        </div>
+                        ${qrisDisplayHtml}
+                        <div class="detail-card-body">
+                            ${receiptHtml}
+                            ${actionButtonsHtml}
+                        </div>
+                    </div>
+                `;
+
+                const changePaymentBtn = document.getElementById('changePaymentBtn');
+                if (changePaymentBtn) {
+                    changePaymentBtn.addEventListener('click', () => {
+                        orderAgain(order);
+                    });
+                }
+            }
+
+            if (userInfo && userInfo.phone) {
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDWQG53tP2zKILTwPSJQpiVzFNyvYLxLqw",
+                    authDomain: "ricebowlmonst.firebaseapp.com",
+                    databaseURL: "https://ricebowlmonst-default-rtdb.firebaseio.com",
+                    projectId: "ricebowlmonst",
+                    storageBucket: "ricebowlmonst.firebasestorage.app",
+                    messagingSenderId: "723669558962",
+                    appId: "1:723669558962:web:c17a1a4683a86cc5a88bab",
+                    measurementId: "G-1G3JF6ZFRP"
+                };
+                // [DIUBAH] Hanya inisialisasi Firebase jika belum ada
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                const database = firebase.database();
+
+                // [DIUBAH TOTAL] Logika untuk mengambil dan mendengarkan data dari Firebase
+                // 1. Cari pesanan di riwayat lokal HANYA untuk mendapatkan ID outlet.
+                const orderFromHistory = history.find(o => o.id === orderId);
+                if (!orderFromHistory || !orderFromHistory.outlet?.id) {
+                    container.innerHTML = `<div class="detail-card empty-state"><h3>Informasi outlet untuk pesanan ini tidak ditemukan. Tidak dapat sinkronisasi.</h3></div>`;
+                    // Coba render dari history jika ada, meskipun tidak akan real-time
+                    if(orderFromHistory) renderOrderDetail(orderFromHistory);
+                    return;
+                }
+
+                const outletId = orderFromHistory.outlet.id;
+                const orderRef = database.ref(`orders/${outletId}/${orderId}`);
+
+                // 2. Pasang listener real-time. 'value' akan dipanggil sekali saat pertama kali
+                //    dan setiap kali data di path tersebut berubah.
+                orderRef.on('value', (snapshot) => {
+                    if (snapshot.exists()) {
+                        const orderDataFromFirebase = snapshot.val();
+                        
+                        // Render tampilan dengan data terbaru dari Firebase
+                        renderOrderDetail(orderDataFromFirebase);
+
+                        // Update juga data di localStorage agar daftar riwayat tetap sinkron
+                        const orderIndex = history.findIndex(o => o.id === orderId);
+                        if (orderIndex > -1) {
+                            const oldStatus = history[orderIndex].status;
+                            const newStatus = orderDataFromFirebase.status;
+
+                            // Perbarui seluruh objek pesanan di history
+                            history[orderIndex] = { ...history[orderIndex], ...orderDataFromFirebase };
+                            localStorage.setItem('rbm_order_history', JSON.stringify(history));
+
+                            // Mainkan suara notifikasi jika status berubah menjadi "Siap Diambil"
+                            if (newStatus.toLowerCase() === 'siap diambil' && oldStatus.toLowerCase() !== 'siap diambil') {
+                                document.getElementById('order-ready-sound')?.play().catch(e => console.warn("Gagal memutar notifikasi:", e));
+                            }
+                        }
+                    } else {
+                        // Jika data tidak ada di Firebase (misal: sudah dihapus)
+                        renderOrderDetail(null); // Tampilkan pesan 'tidak ditemukan'
+                    }
+                }, (error) => {
+                    console.error("Firebase read failed: " + error.code);
+                    container.innerHTML = `<div class="detail-card empty-state"><h3>Gagal terhubung ke server untuk sinkronisasi status.</h3></div>`;
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
