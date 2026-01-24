@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // [ANTI-FLASH] Sembunyikan link riwayat jika fitur pesan mati
+    try {
+      var _s = JSON.parse(localStorage.getItem('rbm_customer_app_settings') || '{}');
+      if (_s.ordering_enabled === false || _s.ordering_enabled === 'false') {
+        var style = document.createElement('style');
+        style.innerHTML = '.bottom-link[href="riwayat.html"] { display: none !important; } .bottom-nav { grid-template-columns: repeat(5, 1fr) !important; }';
+        document.head.appendChild(style);
+      }
+    } catch(e){}
+  </script>
   <title>Rice Bowl Monster - Beranda</title>
   
   <link rel="stylesheet" href="styles.css">
@@ -404,6 +415,31 @@
     /* Grouped menu styles */
     .grouped-menu-section { padding: 16px; padding-bottom: 140px; }
     .group-block { margin-bottom: 12px; }
+    /* [BARU] Menambahkan posisi relatif untuk panah indikator scroll */
+    .group-block {
+      position: relative;
+    }
+    /* [BARU] Gaya untuk panah indikator scroll di sisi kanan */
+    .group-block::after {
+      content: '›';
+      position: absolute;
+      right: 8px; /* Jarak dari tepi kanan */
+      top: 60%; /* Posisi vertikal, disesuaikan agar di tengah kartu */
+      transform: translateY(-50%);
+      font-size: 32px; /* Ukuran panah */
+      font-weight: bold;
+      color: var(--primary); /* Warna panah */
+      opacity: 0.6; /* [DIUBAH] Dibuat lebih jelas */
+      pointer-events: none; /* Memastikan panah tidak mengganggu scroll */
+      z-index: 5;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.2); /* [BARU] Menambah bayangan agar lebih terbaca */
+    }
+    /* [BARU] Sembunyikan panah dengan transisi halus saat kelas 'scrolled-to-end' ditambahkan */
+    .group-block.scrolled-to-end::after {
+      opacity: 0;
+    }
+    /* [BARU] Tambahkan transisi pada opacity panah */
+    .group-block::after { transition: opacity 0.3s ease; }
     .group-title { 
       margin: 0 0 10px 0; 
       font-size: 18px; /* Sedikit diperbesar */
@@ -591,7 +627,7 @@
   <!-- [BARU] CSS untuk Indikator Scroll Menu -->
   <style>
     .h-scroll-dots {
-      text-align: center;
+      text-align: center; /* [DIUBAH] Mengurangi jarak dari slider ke titik */
       margin-top: 6px; /* Jarak dari slider ke titik diperkecil */
       padding-bottom: 0px; /* Jarak tambahan di bawah titik dihilangkan */
     }
@@ -910,6 +946,22 @@
         font-weight: 600; cursor: pointer; background-color: var(--primary);
         color: white; font-size: 16px;
     }
+    /* [BARU] Override Bottom Nav untuk 6 item */
+    .bottom-nav {
+      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      background: white; border-radius: 50px;
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 8px; z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .bottom-link {
+      display: flex; flex-direction: column; align-items: center;
+      text-decoration: none; color: #888; padding: 6px 4px;
+      font-size: 10px; gap: 4px;
+      font-family: serif;
+    }
+    .bottom-link .icon { font-size: 18px; }
+    .bottom-link.active { color: #4C2A85; font-weight: 600; }
 </style>
 <style>
   /* [BARU] CSS untuk Kartu Promo Spesial */
@@ -1000,14 +1052,15 @@
 <body>
   <div class="popup-overlay" id="promoPopup">
     <div class="popup-content">
-      <img src="promo.png" alt="Promo Spesial">
+      <img src="https://placehold.co/300x400/png?text=Promo+Spesial" alt="Promo Spesial">
       <button class="popup-close" id="promoCloseBtn" aria-label="Tutup">X</button>
     </div>
   </div>
 
   <header class="app-header" style="justify-content: space-between;">
     <div class="logo">
-      <img src="logo-pajang.png" alt="Rice Bowl Monster Logo">
+      <!-- [DIUBAH] Gunakan placeholder jika file lokal tidak ada untuk mencegah error -->
+      <img src="https://placehold.co/150x60/png?text=RBM+Logo" alt="Rice Bowl Monster Logo" onerror="this.style.display='none'">
     </div>
     <!-- Bagian Lokasi dipindahkan ke sini -->
     <div class="location-row">
@@ -1021,10 +1074,11 @@
   <main class="content">
     <section class="promo-section">
       <div class="promo-slider" id="promoSlider">
-        <div class="promo-item"><img src="latar-utama.jpg" alt="Latar Utama 1"></div>
-        <div class="promo-item"><img src="latar-utama1.png" alt="Latar Utama 1"></div>
-        <div class="promo-item"><img src="latar-utama2.png" alt="Latar Utama 1"></div>
+        <div class="promo-item"><img src="https://placehold.co/800x400/jpg?text=Banner+Utama+1" alt="Latar Utama 1"></div>
+        <div class="promo-item"><img src="https://placehold.co/800x400/png?text=Banner+Utama+2" alt="Latar Utama 1"></div>
+        <div class="promo-item"><img src="https://placehold.co/800x400/png?text=Banner+Utama+3" alt="Latar Utama 1"></div>
     </section>
+    
 
     <div style="background-color: #f3f4f6;"> <!-- Wrapper untuk konten di bawah promo -->
       <section class="user-profile-section">
@@ -1048,24 +1102,23 @@
     <!-- [BARU] Bagian Promo Spesial -->
 <section class="special-offer-section">
     <div class="special-offer-grid">
-        <a href="#" class="special-offer-card">
+        <a href="#" target="_blank" class="special-offer-card" data-platform="gofood">
             <div class="offer-image" style="height: 100%;">
-                <img src="monstersdidekatmu.png" alt="Monsters di dekatmu" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="https://placehold.co/100x50/png?text=GoFood" alt="Pesan via GoFood" style="width: 100%; height: 100%; object-fit: contain; padding: 10px;">
             </div>
         </a>
-        <a href="#" class="special-offer-card">
+        <a href="#" target="_blank" class="special-offer-card" data-platform="shopeefood">
             <div class="offer-image" style="height: 100%;">
-                <img src="mosnterskoin.png" alt="Promo Beef Bowl" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="https://placehold.co/100x50/png?text=Shopee" alt="Pesan via ShopeeFood" style="width: 100%; height: 100%; object-fit: contain; padding: 10px;">
             </div>
             </a>
-        <a href="#" class="special-offer-card">
+        <a href="#" target="_blank" class="special-offer-card" data-platform="grabfood">
             <div class="offer-image" style="height: 100%;">
-                <img src="diskon.png" alt="Promo Tukar Poin" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="https://placehold.co/100x50/png?text=Grab" alt="Pesan via GrabFood" style="width: 100%; height: 100%; object-fit: contain; padding: 10px;">
             </div>
             </a>
     </div>
 </section>
-
 <!-- [DIUBAH] Bagian Informasi Outlet dengan Slider -->
 <style>
   .outlet-slider-section { padding: 0 16px 20px 16px; }
@@ -1078,7 +1131,7 @@
   }
   .outlet-slider-track {
     display: flex;
-    transition: transform 0.5s ease-in-out;
+    transition: transform 0.9s ease-in-out;
   }
   .outlet-slide {
     min-width: 100%;
@@ -1197,43 +1250,8 @@
     </style>
     <div class="outlet-slider-container" id="outletSlider">
         <div class="outlet-slider-track">
-            <!-- Slide 1: Sidoarjo -->
-            <div class="outlet-slide" data-outlet-id="sidoarjo">
-                <div class="outlet-image-slider">
-                    <div class="outlet-image-track">
-                        <img src="outlet-sidoarjo-3.jpg" alt="Outlet Sidoarjo 3">
-                        <img src="outlet-sidoarjo-1.jpg" alt="Outlet Sidoarjo 2">
-                        <img src="outlet-sidoarjo.jpg" alt="Outlet Sidoarjo 1">
-                    </div>
-                    <div class="outlet-image-dots"></div>
-                </div>
-                <div class="outlet-info">
-                    <h3>Rice Bowl Monsters - Ponti, Sidoarjo</h3>
-                    <div class="outlet-links">
-                        <p style="font-size: 14px;">Reservasi: <a href="https://wa.me/6282246666651" target="_blank" style="display: inline; padding: 0; background: none;">0822-4666-6651</a></p>
-                        <a class="map-link" href="https://maps.app.goo.gl/8LUf6bR8EV7HY9Wx5" target="_blank">Lihat di Google Maps 📍</a>
-                    </div>
-                </div>
-            </div>
-            <!-- Slide 2: Surabaya -->
-            <div class="outlet-slide" data-outlet-id="surabaya">
-                <div class="outlet-image-slider">
-                    <div class="outlet-image-track">
-                        <img src="outlet-surabaya-3.jpg" alt="Outlet Surabaya 3">
-                        <img src="outlet-surabaya-2.jpg" alt="Outlet Surabaya 2">
-                        <img src="outlet-surabaya.jpg" alt="Outlet Surabaya 1">
-                    </div>
-                    <div class="outlet-image-dots"></div>
-                </div>
-                <div class="outlet-info">
-                    <h3>Rice Bowl Monsters - Darmokali, Surabaya</h3>
-                    <div class="outlet-links">
-                        <p style="font-size: 14px;">Reservasi: <a href="https://wa.me/6281997600777" target="_blank" style="display: inline; padding: 0; background: none;">0819-9760-0777</a></p>
-                        <a class="map-link" href="https://maps.app.goo.gl/xQAoxDSVJxtn2yc96" target="_blank">Lihat di Google Maps 📍</a>
-                    </div>
-                </div>
-            </div>
-            <!-- Anda bisa menambahkan slide ke-3 di sini jika ada -->
+            <!-- Outlet akan dimuat secara dinamis dari pengaturan -->
+            <div style="padding: 20px; text-align: center; color: #6b7280; width: 100%;">Belum ada outlet yang ditambahkan.</div>
         </div>
         <div class="main-outlet-dots" id="mainOutletDots"></div> <!-- [BARU] Kontainer untuk titik indikator -->
     </div>
@@ -1241,111 +1259,8 @@
 
     <!-- [BARU] Bagian Kategori Menu -->
     <section class="menu-icons-section" style="padding: 16px 16px 0 16px; background-color: #f3f4f6; margin-top: -20px;">
-        <div class="menu-icons" style="background: transparent; padding: 0; justify-content: flex-start; gap: 16px; overflow-x: auto; scrollbar-width: none;">
-            <a href="#group-paket" class="menu-icon active">
-                <div class="menu-emoji">🔥</div>
-                <span style="color: var(--text);">Paket</span>
-            </a>
-            <a href="#group-rice-bowl" class="menu-icon">
-                <div class="menu-emoji">🍚</div>
-                <span style="color: var(--text);">Ricebowl</span>
-            </a>
-            <a href="#group-mie" class="menu-icon">
-                <div class="menu-emoji">🍜</div>
-                <span style="color: var(--text);">Mie</span>
-            </a>
-            <a href="#group-gorengan" class="menu-icon">
-                <div class="menu-emoji">🍤</div>
-                <span style="color: var(--text);">Gorengan</span>
-            </a>
-            <a href="#group-es-campur" class="menu-icon">
-                <div class="menu-emoji">🍧</div>
-                <span style="color: var(--text);">Es Campur</span>
-            </a>
-            <a href="#group-minuman" class="menu-icon">
-                <div class="menu-emoji">🍹</div><span style="color: var(--text);">Minuman</span>
-            </a>
-        </div>
-    </section>
-    <!-- [BARU] Bagian Menu Paket -->
-    <section style="padding: 16px 16px 0 16px; background-color: #f3f4f6;">
-        <div class="group-block" id="group-paket">
-            <h3 class="group-title" style="color: var(--text); font-size: 16px; font-weight: 700; padding-left: 16px;">🔥 Paket Spesial Untukmu</h3>
-            <div class="h-scroll">
-                <!-- Paket 1 -->
-                <div class="h-card" data-item-name="Paket Beef">
-                    <div class="card-content" data-menu='{"name":"Paket Beef","price":"Rp 40.000","img":"Specialmonstersbeef.png","description":"1 Beef Bowl + 1 Es Teh","category":"paket"}'>
-                        <img src="Specialmonstersbeef.png" alt="Paket Beef">
-                    </div>
-                    <div class="body">
-                        <h3>Paket Beef</h3>
-                        <p class="h-card-description">1 Beef Bowl + 1 Es Teh</p>
-                        <div class="price-and-controls">
-                            <div class="price">Rp 40.000</div>
-                            <div class="cart-controls">
-                                <button class="quantity-btn minus-btn" data-name="Paket Beef" data-change="-1" style="display: none;">-</button>
-                                <span class="item-quantity" style="display:none;">0</span>
-                                <button class="quantity-btn plus-btn" data-name="Paket Beef" data-change="1" data-menu='{"name":"Paket Beef","price":"Rp 40.000","img":"paket-beef.png","description":"1 Beef Bowl + 1 Es Teh","category":"paket"}'>+</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Paket 2 -->
-                <div class="h-card" data-item-name="Paket Chicken">
-                    <div class="card-content" data-menu='{"name":"Paket Chicken","price":"Rp 30.000","img":"Hotmonsterschicken.png","description":"1 Chicken Bowl + 1 Es Teh","category":"paket"}'>
-                        <img src="Hotmonsterschicken.png" alt="Paket Chicken">
-                    </div>
-                    <div class="body">
-                        <h3>Paket Chicken</h3>
-                        <p class="h-card-description">1 Chicken Bowl + 1 Es Teh</p>
-                        <div class="price-and-controls">
-                            <div class="price">Rp 30.000</div>
-                            <div class="cart-controls">
-                                <button class="quantity-btn minus-btn" data-name="Paket Chicken" data-change="-1" style="display:none;">-</button>
-                                <span class="item-quantity" style="display:none;">0</span>
-                                <button class="quantity-btn plus-btn" data-name="Paket Chicken" data-change="1" data-menu='{"name":"Paket Chicken","price":"Rp 30.000","img":"paket-chicken.png","description":"1 Chicken Bowl + 1 Es Teh","category":"paket"}'>+</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Paket 3 -->
-                <div class="h-card" data-item-name="Paket Mie">
-                    <div class="card-content" data-menu='{"name":"Paket Mie","price":"Rp 25.000","img":"miehotmonsters.png","description":"1 Mie Monster + 1 Es Teh","category":"paket"}'>
-                        <img src="miehotmonsters.png" alt="Paket Mie">
-                    </div>
-                    <div class="body">
-                        <h3>Paket Mie</h3>
-                        <p class="h-card-description">1 Mie Monster + 1 Es Teh</p>
-                        <div class="price-and-controls">
-                            <div class="price">Rp 25.000</div>
-                            <div class="cart-controls">
-                                <button class="quantity-btn minus-btn" data-name="Paket Mie" data-change="-1" style="display:none;">-</button>
-                                <span class="item-quantity" style="display:none;">0</span>
-                                <button class="quantity-btn plus-btn" data-name="Paket Mie" data-change="1" data-menu='{"name":"Paket Mie","price":"Rp 25.000","img":"paket-mie.png","description":"1 Mie Monster + 1 Es Teh","category":"paket"}'>+</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Paket 4 -->
-                <div class="h-card" data-item-name="Paket Ramean">
-                    <div class="card-content" data-menu='{"name":"Paket Ramean","price":"Rp 65.000","img":"miebeefmonsters.png","description":"2 Bowl + 2 Es Teh","category":"paket"}'>
-                        <img src="miebeefmonsters.png" alt="Paket Ramean">
-                    </div>
-                    <div class="body">
-                        <h3>Paket Ramean</h3>
-                        <p class="h-card-description">2 Bowl + 2 Es Teh</p>
-                        <div class="price-and-controls">
-                            <div class="price">Rp 65.000</div>
-                            <div class="cart-controls">
-                                <button class="quantity-btn minus-btn" data-name="Paket Ramean" data-change="-1" style="display:none;">-</button>
-                                <span class="item-quantity" style="display:none;">0</span>
-                                <button class="quantity-btn plus-btn" data-name="Paket Ramean" data-change="1" data-menu='{"name":"Paket Ramean","price":"Rp 65.000","img":"paket-ramean.png","description":"2 Bowl + 2 Es Teh","category":"paket"}'>+</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="h-scroll-dots"></div>
+        <div class="menu-icons" style="background: transparent; padding: 0; justify-content: flex-start; gap: 16px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+            <!-- Ikon kategori akan dimuat di sini oleh JavaScript -->
         </div>
     </section>
     <section class="grouped-menu-section">
@@ -1355,10 +1270,11 @@
   </main>
 
   <nav class="bottom-nav">
-    <a class="bottom-link active" href="index.html"> <span class="icon">🏠</span> <span>Home</span> </a>
+    <a class="bottom-link" href="index.html"> <span class="icon">🏠</span> <span>Home</span> </a>
     <a class="bottom-link" href="tukarpoint.html"> <span class="icon">🎁</span> <span>Tukar Poin</span> </a>
+    <a class="bottom-link" href="diskon.html"> <span class="icon">🏷️</span> <span>Diskon</span> </a>
     <a class="bottom-link" href="riwayat.html"> <span class="icon">🧾</span> <span>Riwayat</span> </a>
-    <a class="bottom-link" href="lokasi.html"> <span class="icon">📍</span> <span>Lokasi</span> </a>
+    <a class="bottom-link active" href="lokasi.html"> <span class="icon">📍</span> <span>Lokasi</span> </a>
     <a class="bottom-link" href="akun.html"> <span class="icon">👤</span> <span>Akun</span> </a>
   </nav>
 
@@ -1415,6 +1331,44 @@
       </div>
   </div>
 
+  <!-- [BARU] Pop-up untuk mengurangi varian Mie -->
+  <div class="popup-overlay" id="mieRemoveOptionPopup">
+      <div class="popup-box">
+          <h3 id="mieRemoveOptionPopupTitle">Kurangi Varian Mie</h3>
+          <p>Pilih varian yang ingin Anda kurangi dari keranjang.</p>
+          <!-- Opsi varian akan di-generate oleh JavaScript di sini -->
+          <div class="option-group" id="mieRemoveOptionsContainer">
+          </div>
+          <div class="popup-buttons" style="margin-top: 24px;">
+              <button class="btn-save" id="confirmMieRemoveBtn" style="display: none; background-color: #c62828;">Konfirmasi Pengurangan</button>
+              <button class="btn-secondary" id="closeMieRemoveBtn" style="flex: 1;">Batal</button>
+          </div>
+      </div>
+  </div>
+
+
+  <!-- [BARU] Pop-up untuk Pilihan Varian Mie -->
+  <div class="popup-overlay" id="mieOptionPopup">
+      <div class="popup-box">
+          <h3 id="mieOptionPopupTitle">Pilih Varian Mie</h3>
+          <p>Pilih jenis mie yang Anda inginkan.</p>
+          <div class="option-group" id="mieOptionsContainer">
+              <button class="option-btn active" data-variant="Goreng">
+                  <strong>Mie Goreng</strong>
+                  <small>Mie yang digoreng dengan bumbu khas, disajikan kering tanpa kuah.</small>
+              </button>
+              <button class="option-btn" data-variant="Basah">
+                  <strong>Mie Basah</strong>
+                  <small>Mie yang disajikan dengan kuah kaldu gurih yang melimpah.</small>
+              </button>
+          </div>
+          <div class="popup-buttons">
+              <button class="btn-save" id="saveMieOptionBtn">Konfirmasi</button>
+          </div>
+      </div>
+  </div>
+
+
   <!-- [BARU] Pop-up Kustom untuk Notifikasi Pesanan Siap -->
   <div class="notification-popup-overlay" id="orderReadyPopup">
       <div class="notification-popup-box">
@@ -1427,11 +1381,221 @@
 
 
   <!-- [BARU] Elemen audio untuk notifikasi dari kasir -->
-  <audio id="cashier-notification-sound" src="notification.mp3" preload="auto"></audio>
+  <!-- [DIUBAH] Hapus src default agar tidak error saat load jika file belum ada -->
+  <audio id="cashier-notification-sound" preload="auto"></audio>
+
+  <!-- [BARU] Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxlPGEih-uNcZ1AJmVDgLbAk1k9M0ctDX-j_hgRob5aMEoXFH-qjf7FcSis7xSKQ_G3/exec';
+    let isOrderingEnabled = false; // [DIUBAH] Default Non-Aktif untuk mencegah flash saat loading
     
+    // [BARU] Konfigurasi Firebase
+    const firebaseConfig = {
+        apiKey: "AIzaSyDWQG53tP2zKILTwPSJQpiVzFNyvYLxLqw",
+        authDomain: "ricebowlmonst.firebaseapp.com",
+        databaseURL: "https://ricebowlmonst-default-rtdb.firebaseio.com",
+        projectId: "ricebowlmonst",
+        storageBucket: "ricebowlmonst.firebasestorage.app",
+        messagingSenderId: "723669558962",
+        appId: "1:723669558962:web:c17a1a4683a86cc5a88bab"
+    };
+
+    // Initialize Firebase
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = typeof firebase !== 'undefined' ? firebase.database() : null;
+
+    // [BARU] Variabel global untuk menyimpan interval slider agar bisa di-reset
+    window.promoInterval = null;
+    window.mainOutletInterval = null;
+    window.outletImageIntervals = [];
+
+    // [BARU] Helper untuk normalisasi kunci kategori (hapus spasi & simbol aneh)
+    const normalizeKey = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    // [BARU] Variabel untuk menyimpan data menu dari Kasir
+    let globalMenuData = [];
+    let isMenuLoaded = false; // [BARU] Flag status loading
+
+    // [BARU] Fungsi untuk mengambil kategori dari localStorage (sinkron dengan app kasir)
+    const CATEGORIES_KEY = 'rbm_menu_categories';
+    const defaultCategories = [];
+
+    function getStoredCategories() {
+        const stored = localStorage.getItem(CATEGORIES_KEY);
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.every(c => typeof c === 'object' && c.name && c.value)) {
+                    return parsed;
+                }
+            } catch (e) {
+                console.error("Gagal mem-parsing kategori dari localStorage", e);
+            }
+        }
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(defaultCategories));
+        return defaultCategories;
+    }
+
+    // [BARU] Fungsi untuk mengambil data menu dari Firebase (Realtime)
+    function initFirebaseMenu() {
+      if (!db) {
+          console.error("Firebase belum terinisialisasi");
+          return;
+      }
+      const menuRef = db.ref('products');
+      const categoriesRef = db.ref('categories'); // [BARU] Referensi kategori
+
+      // [BARU] Listener untuk sinkronisasi kategori dari Firebase
+      categoriesRef.on('value', (snapshot) => {
+          const data = snapshot.val();
+          console.log('Categories synced from Firebase:', data);
+          let categories = [];
+          if (data) {
+              // [DIUBAH] Handle struktur data yang mungkin nested per outlet (sidoarjo/surabaya)
+              // Agar emoji dari kasir terbaca dengan benar
+              const allCats = [];
+              const traverse = (obj) => {
+                  if (Array.isArray(obj)) {
+                      obj.forEach(item => {
+                          if (item && typeof item === 'object') allCats.push(item);
+                      });
+                  } else if (typeof obj === 'object' && obj !== null) {
+                      // Cek apakah ini object kategori atau container outlet
+                      if (obj.name && (obj.value || obj.id)) {
+                          allCats.push(obj);
+                      } else {
+                          Object.values(obj).forEach(val => traverse(val));
+                      }
+                  }
+              };
+              traverse(data);
+
+              // Deduplikasi berdasarkan value/id
+              const uniqueMap = new Map();
+              allCats.forEach(c => {
+                  const key = normalizeKey(c.value || c.id || c.name);
+                  if (key && !uniqueMap.has(key)) {
+                      uniqueMap.set(key, {
+                          name: c.name,
+                          emoji: c.emoji,
+                          value: c.value || c.id || c.name || 'unknown'
+                      });
+                  }
+              });
+              categories = Array.from(uniqueMap.values());
+          } else {
+              categories = defaultCategories;
+          }
+          localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+          
+          // Render ulang ikon kategori dan menu
+          renderCategoryIcons();
+          if (globalMenuData.length > 0) {
+              const savedOutlet = localStorage.getItem('rbm_outlet_info');
+              const locationId = savedOutlet ? JSON.parse(savedOutlet).id : 'all';
+              renderGroupedMenus(locationId);
+          }
+      }, (error) => {
+          console.error("Gagal mengambil kategori dari Firebase:", error);
+      });
+      
+      // Listener realtime: akan otomatis update jika data di Firebase berubah
+      menuRef.on('value', (snapshot) => {
+        isMenuLoaded = true; // [BARU] Data berhasil dimuat
+        const data = snapshot.val();
+        if (data) {
+          const rawData = [];
+          
+          // Helper untuk cek apakah objek adalah produk
+          const isProduct = (obj) => (obj.name || obj.nama || obj.nama_menu) && (obj.price || obj.harga);
+
+          // [PERBAIKAN] Fungsi ekstraksi yang mengenali struktur Outlet -> Produk
+          const extractProductsWithLocation = (obj, currentLocation) => {
+              if (!obj || typeof obj !== 'object') return;
+              
+              // Jika ini adalah produk
+              if (isProduct(obj)) {
+                  const item = { ...obj };
+                  // Jika kita tahu lokasinya dari struktur folder (parent key), tambahkan ke data item
+                  if (currentLocation) {
+                      if (!item.locations) {
+                          item.locations = [currentLocation];
+                      } else if (Array.isArray(item.locations) && !item.locations.includes(currentLocation)) {
+                          item.locations.push(currentLocation);
+                      }
+                  }
+                  rawData.push(item);
+                  return;
+              }
+              
+              // Jika bukan produk, telusuri anak-anaknya
+              Object.keys(obj).forEach(key => {
+                  const child = obj[key];
+                  if (typeof child === 'object' && child !== null) {
+                      if (!child.id) child.id = key;
+                      
+                      // Logika Deteksi Outlet:
+                      // Jika kita berada di root (currentLocation null) dan anak ini BUKAN produk,
+                      // maka kemungkinan besar 'key' adalah ID Outlet (misal: 'sidoarjo', 'jakarta').
+                      let nextLocation = currentLocation;
+                      if (!currentLocation && !isProduct(child)) {
+                          nextLocation = key;
+                      }
+                      
+                      extractProductsWithLocation(child, nextLocation);
+                  }
+              });
+          };
+
+          extractProductsWithLocation(data, null);
+          console.log('Menu synced from Firebase (Cleaned):', rawData);
+          
+          globalMenuData = rawData.map(item => ({
+            name: item.name || item.nama || item.nama_menu || 'Menu Tanpa Nama',
+            price: item.price || item.harga || 'Rp 0',
+            category: (item.category || item.kategori || 'makanan').toLowerCase(),
+            img: item.img || item.gambar || item.image || 'miepolos.png',
+            description: item.description || item.deskripsi || '',
+            locations: (Array.isArray(item.locations) ? item.locations : (item.locations ? [item.locations] : ['sidoarjo', 'surabaya'])).map(l => String(l).toLowerCase()), 
+            favorite: item.favorite || false,
+            spicy: item.spicy || false,
+            available: item.available,
+            is_active: item.is_active
+          })).filter(item => (item.available !== false && item.available !== 'false') && (item.is_active !== false && item.is_active !== 'false'));
+
+          // [OPTIMASI] Simpan data menu ke cache lokal agar loading berikutnya instan
+          localStorage.setItem('rbm_menu_data_cache', JSON.stringify(globalMenuData));
+
+          const savedOutlet = localStorage.getItem('rbm_outlet_info');
+          // [PERBAIKAN] Parsing lokasi lebih aman. Jika error/kosong, default ke 'all'
+          let locationId = 'all';
+          if (savedOutlet) {
+              try {
+                  const parsed = JSON.parse(savedOutlet);
+                  if (parsed && parsed.id) locationId = parsed.id;
+              } catch (e) {
+                  console.warn("Data lokasi tersimpan tidak valid, menampilkan semua menu.");
+              }
+          }
+          renderGroupedMenus(locationId);
+        } else {
+           console.log('Data menu kosong di Firebase');
+           globalMenuData = [];
+           renderGroupedMenus('all');
+        }
+      }, (error) => {
+          console.error("Error fetching menu from Firebase:", error);
+          isMenuLoaded = true; // [BARU] Stop loading jika terjadi error
+          const container = document.getElementById('groupedMenuContainer');
+          container.innerHTML = `<div style="text-align:center; padding:20px;">Gagal memuat menu (Firebase Error)</div>`;
+      });
+    }
+
     function handlePromoPopup() {
       const popup = document.getElementById('promoPopup');
       const popupContent = document.querySelector('#promoPopup .popup-content');
@@ -1481,13 +1645,18 @@
       imgEl.src = menuData.img;
       imgEl.alt = menuData.name;
 
+      // Cek apakah fitur pesan aktif
+      const orderButtonHtml = isOrderingEnabled 
+        ? '<button class="btn-order">Pesan Sekarang</button>' 
+        : '<button class="btn-secondary" disabled style="width:100%; cursor:not-allowed; background-color:#e5e7eb; color:#9ca3af;">Mode Katalog (Pemesanan Tutup)</button>';
+
       infoEl.innerHTML = `
         <span class="menu-detail-category">${menuData.category}</span>
         <h2>${menuData.name}</h2>
         <div class="menu-detail-price">${menuData.price}</div>
         <p class="menu-detail-description">${menuData.description}</p>
         <div class="menu-detail-actions">
-          <button class="btn-order">Pesan Sekarang</button>
+          ${orderButtonHtml}
         </div>
       `;
 
@@ -1582,10 +1751,17 @@
       if (!locationLink) return;
 
       // Daftar lokasi outlet Rice Bowl Monster
-      const stores = [
-        { id: 'sidoarjo', name: 'Jl. Raya Ponti, Sidoarjo', lat: -7.44698, lon: 112.70157 },
-        { id: 'surabaya', name: 'Jl. Darmokali, Surabaya', lat: -7.28969, lon: 112.74283 }
-      ];
+      // [DIUBAH] Menambahkan link online food untuk setiap lokasi
+      let stores = [];
+      
+      // [BARU] Coba ambil dari pengaturan dinamis jika ada
+      const cachedSettings = localStorage.getItem('rbm_customer_app_settings');
+      if (cachedSettings) {
+          const settings = JSON.parse(cachedSettings);
+          if (settings.outlets && settings.outlets.length > 0) {
+              stores = settings.outlets;
+          }
+      }
 
       // Fungsi untuk menghitung jarak (Haversine formula)
       function getDistance(lat1, lon1, lat2, lon2) {
@@ -1600,10 +1776,24 @@
         return R * c; // Jarak dalam km
       }
 
+      // [DIUBAH] Fungsi untuk memperbarui link online food berdasarkan data-platform
+      function updateOnlineFoodLinks(store) {
+        if (!store || !store.links) return;
+
+        const onlineFoodCards = document.querySelectorAll('.special-offer-card[data-platform]');
+        onlineFoodCards.forEach(card => {
+            const platform = card.dataset.platform;
+            if (store.links[platform]) {
+                card.href = store.links[platform];
+            }
+        });
+      }
+
       if (!navigator.geolocation) {
         locationLink.textContent = 'Geolokasi tidak didukung';
         // Render semua menu jika geolokasi tidak didukung
         renderGroupedMenus('all');
+        updateOnlineFoodLinks(stores[0]); // Default ke Sidoarjo
         return;
       }
 
@@ -1631,23 +1821,26 @@
             locationLink.target = '_blank'; // Buka di tab baru
             locationLink.onclick = null; // Hapus event click sebelumnya jika ada
             localStorage.setItem('rbm_outlet_info', JSON.stringify(nearestStore)); // [DIUBAH] Simpan info outlet
+            updateOnlineFoodLinks(nearestStore); // [BARU] Perbarui link online food
             // Render menu berdasarkan lokasi terdekat
             renderGroupedMenus(nearestStore.id);
           } else {
             locationLink.textContent = 'Lokasi tidak ditemukan';
             renderGroupedMenus('all'); // Tampilkan semua menu jika tidak ditemukan
+            updateOnlineFoodLinks(stores[0]); // Default ke Sidoarjo
           }
         },
         (error) => {
           console.error("Error mendapatkan lokasi: ", error.message);
           renderGroupedMenus('all'); // Tampilkan semua menu jika user menolak
+          updateOnlineFoodLinks(stores[0]); // Default ke Sidoarjo
           locationLink.textContent = 'Izinkan akses lokasi';
           localStorage.removeItem('rbm_outlet_info'); // Hapus info outlet jika gagal
           // Jika user menolak, arahkan ke halaman lokasi manual
           locationLink.href = 'lokasi.html';
           locationLink.onclick = null;
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
       );
 
       // Hapus event listener default untuk mencegah perilaku yang tidak diinginkan
@@ -1660,54 +1853,47 @@
     function initPromoSlider() {
       const slider = document.getElementById('promoSlider');
       if (!slider) return;
+      
+      if (window.promoInterval) clearInterval(window.promoInterval);
+      
       let currentSlide = 0;
-      const slides = slider.children;
-      const totalSlides = slides.length;
-      setInterval(() => {
+      
+      window.promoInterval = setInterval(() => {
+        const slides = slider.children; // Ambil children terbaru
+        const totalSlides = slides.length;
+        if (totalSlides === 0) return;
         currentSlide = (currentSlide + 1) % totalSlides;
         slider.scrollTo({ left: currentSlide * slider.offsetWidth, behavior: 'smooth' });
       }, 3000);
     }
 
     function getAllItems() {
-      const items = [
-        { name: 'Hot Monsters Beef (Free Ice Tea)', price: 'Rp 35.900', img: 'Hotmonstersbeef.png', category: 'rice-bowl', spicy: true, description: 'Daging slice yang di-campur dengan Saos yang extra pedas dihidangkan bersama nasi  putih hangat, telur mata sapi yang lezat, dan  irisan timun serta tomat yang segar', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Special Monsters Beef (Free Ice Tea)', price: 'Rp 35.900', img: 'Specialmonstersbeef.png', category: 'rice-bowl', favorite: true, description: 'Daging slice yang di-campur dengan Saos yang khas dan aromatik, dengan perpaduan asam, manis, & pedas yang seimbang dihidangkan bersama nasi  putih hangat, telur mata sapi yang lezat, dan  irisan timun serta tomat yang segar', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Honey Sauce Beef (Free Ice Tea)', price: 'Rp 35.900', img: 'Honeysaucebeef.png', category: 'rice-bowl', description: 'Daging slice yang di-campur dengan Saos  Madu yang manis dan lezat yang memiliki rasa khas, dihidangkan bersama nasi  putih hangat, telur mata sapi yang lezat, dan  irisan timun serta tomat yang segar,', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Smoked Pepper Beef (Free Ice Tea)', price: 'Rp 35.900', img: 'Smokedpepparbeef.png', category: 'rice-bowl', description: 'Daging slice yang di-campur dengan Saos Blackpapper yang lezat dan gurih, yang kaya akan rasa ladah hitam yang seimbang yang manis dan lezat yang memiliki rasa khas, dihidangkan bersama nasi  putih hangat, telur mata sapi yang lezat, dan  irisan timun serta tomat yang segar,', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Hot Monsters Chicken (Free Ice Tea)', price: 'Rp 26.900', img: 'Hotmonsterschicken.png', category: 'rice-bowl', spicy: true, description: 'Potongan Ayam crispy yang lezat dan renyah di padukan dengan saos yang extra pedas, dan sayuran segar, semua dalam satu piring. Disajikan dengan telur mata sapi dan nasi hangat', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Chicken Teriyaki (Free Ice Tea)', price: 'Rp 26.900', img: 'Chickenteriyaki.png', category: 'rice-bowl', favorite: true, description: 'Potongan Ayam crispy yang lezat dan renyah di padukan dengan saos Teriyaki yang kaya rasa paduan manis dan gurih, dan sayuran segar, semua dalam satu piring. Disajikan dengan telur mata sapi dan nasi hangat', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Sweet & Sour Chicken (Free Ice Tea)', price: 'Rp 26.900', img: 'Sweet&sourchiken.png', category: 'rice-bowl', description: 'Potongan Ayam crispy yang lezat dan renyah di padukan dengan rasa paduan asam dan manis, dan sayuran segar, semua dalam satu piring. Disajikan dengan telur mata sapi dan nasi hangat', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Javanesse Honey Spicy (Free Ice Tea)', price: 'Rp 26.900', img: 'Javanessehoneyspicychicken.png', category: 'rice-bowl', spicy: true, description: 'Potongan Ayam crispy yang lezat dan renyah di padukan dengan saos jawa yang kaya rasa paduan pedas dan manis, dan sayuran segar, semua dalam satu piring. Disajikan dengan telur mata sapi dan nasi hangat', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Chicken Katsu (Free Ice Tea)', price: 'Rp 28.900', img: 'Chikenkatsu.png', category: 'rice-bowl', description: 'Potongan Ayam katsu crispy yang lezat dan renyah di padukan dengan paduan rasa asam dan manis, dan sayuran segar, semua dalam satu piring. Disajikan dengan telur mata sapi dan nasi hangat', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Mie Hot Monsters', price: 'Rp 20.900', img: 'miehotmonsters.png', category: 'mie', favorite: true, spicy: true, description: 'Sensasi pedas menggigit yang bikin nagih! Mie lembut berpadu dengan potongan ayam pedas berbumbu cabai khas Monster. Kuahnya gurih pedas, pas untuk pecinta tantangan. Pedasnya nampol, rasanya juara!', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Mie Ayam Monsters', price: 'Rp 20.900', img: 'mieayammonsters.png', category: 'mie', description: 'Mie kenyal khas Monster dengan topping ayam berbumbu gurih-manis yang melimpah. Dimasak dengan racikan bumbu spesial rahasia Monster yang meresap sempurna ke dalam potongan ayam. Disajikan hangat dengan taburan bawang goreng dan sawi segar — klasik tapi dengan cita rasa luar biasa besar!', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Mie Ayam Jamur', price: 'Rp 20.900', img: 'mieayamjamur.png', category: 'mie', description: 'Perpaduan sempurna antara ayam bumbu manis gurih dan jamur lembut yang juicy. Rasa gurih alami jamur menambah kedalaman cita rasa, menjadikan seporsi mie ini kaya tekstur dan aroma.', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Mie Ayam Katsu', price: 'Rp 22.900', img: 'mieayamkatsu.png', category: 'mie', description: 'Inovasi lezat dari dapur Monster! Mie kenyal disajikan dengan potongan ayam katsu renyah di luar, lembut di dalam. Disiram saus gurih dan bumbu khas yang bikin tiap gigitan terasa “crispy & creamy” sekaligus.', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Mie Beef Monsters', price: 'Rp 28.900', img: 'miebeefmonsters.png', category: 'mie', description: 'Nikmati kemewahan daging sapi empuk yang dimasak dengan bumbu spesial Monster. Kuah gurih dan aroma dagingnya menyatu sempurna dengan mie lembut. Cocok untuk kamu pencinta mie dengan cita rasa daging premium!', locations: ['sidoarjo', 'surabaya'] },
-        { name: 'Mie Polos', price: 'Rp 9.900', img: 'miepolos.png', category: 'mie', description: 'Sajian sederhana tapi tetap istimewa. Mie kenyal tanpa topping, hanya diberi minyak ayam, kecap, dan bawang goreng yang harum. Cocok untuk anak-anak, atau buat kamu yang ingin rasa ringan tapi tetap nikmat.', locations: ['sidoarjo', 'surabaya'] },
-      ];
-      items.push({ name: 'Ice Tea', price: 'Rp 8.900', img: 'teh.png', category: 'minuman', description: 'Teh dingin klasik yang menyegarkan! Rasa teh hitam yang pas, disajikan dingin dengan es batu yang bikin tenggorokan langsung segar di setiap tegukan.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Mineral Water', price: 'Rp 8.900', img: 'mineralwater.png', category: 'minuman', description: 'Kombinasi lembut antara teh harum dan susu creamy. Rasa manis gurihnya seimbang — cocok buat kamu yang suka sensasi lembut dan segar sekaligus.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Ice Tea Susu', price: 'Rp 11.700', img: 'tehsusu.png', category: 'minuman', description: 'Kombinasi lembut antara teh harum dan susu creamy. Rasa manis gurihnya seimbang — cocok buat kamu yang suka sensasi lembut dan segar sekaligus.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Ice Lemon Tea', price: 'Rp 11.700', img: 'teh.png', category: 'minuman', description: 'Teh dingin berpadu dengan segarnya perasan lemon asli. Rasa asam manisnya bikin semangat balik lagi, pas dinikmati kapan saja!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Ice Chocolate', price: 'Rp 11.700', img: 'coklat.png', category: 'minuman', description: 'Minuman cokelat dingin yang creamy, manis pas, dan kaya rasa. Setiap tegukan menghadirkan sensasi cokelat yang lembut dan menenangkan.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Matcha Latte', price: 'Rp 15.000', img: 'matcha.png', category: 'minuman', description: 'Bubuk matcha premium dicampur dengan susu segar menciptakan rasa yang creamy dan sedikit pahit yang khas.', locations: ['surabaya'] });
-      items.push({ name: 'Coffe', price: 'Rp 11.700', img: 'kopi.png', category: 'minuman', description: 'Aroma kopi pekat yang menggoda dengan rasa pahit-gurih khas biji kopi pilihan. Cocok buat penambah energi dan semangat di tengah hari.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Coffe Cream', price: 'Rp 14.000', img: 'kopisusu.png', category: 'Kopi istimewa dengan tambahan krim lembut di atasnya. Rasa kopi yang kuat berpadu dengan tekstur creamy yang nikmat — cocok buat pecinta kopi manis lembut.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Es Campur 1 Porsi', price: 'Rp 17.900', img: '1.png', category: 'es-campur',favorite: true, description: 'Perpaduan segar berbagai isian seperti buah segar, jely kenyal, boba lembut, kacang merah, dan kacang hijau. Disajikan dengan es serut, sirup manis, dan susu kental yang creamy. Setiap sendoknya menghadirkan sensasi manis, segar, dan berwarna — nikmat banget untuk pengusir dahaga di hari panas!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Es Campur 2 Porsi', price: 'Rp 33.000', img: '2.png', category: 'es-campur', description: 'Perpaduan segar berbagai isian seperti buah segar, jely kenyal, boba lembut, kacang merah, dan kacang hijau. Disajikan dengan es serut, sirup manis, dan susu kental yang creamy. Setiap sendoknya menghadirkan sensasi manis, segar, dan berwarna — nikmat banget untuk pengusir dahaga di hari panas!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Es Campur 4 Porsi', price: 'Rp 63.900', img: '4.png', category: 'es-campur', description: 'Perpaduan segar berbagai isian seperti buah segar, jely kenyal, boba lembut, kacang merah, dan kacang hijau. Disajikan dengan es serut, sirup manis, dan susu kental yang creamy. Setiap sendoknya menghadirkan sensasi manis, segar, dan berwarna — nikmat banget untuk pengusir dahaga di hari panas!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Es Campur 8 Porsi', price: 'Rp 117.900', img: '8.png', category: 'es-campur', description: 'Perpaduan segar berbagai isian seperti buah segar, jely kenyal, boba lembut, kacang merah, dan kacang hijau. Disajikan dengan es serut, sirup manis, dan susu kental yang creamy. Setiap sendoknya menghadirkan sensasi manis, segar, dan berwarna — nikmat banget untuk pengusir dahaga di hari panas!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Es Campur 10 Porsi', price: 'Rp 145.800', img: '10.png', category: 'es-campur', description: 'Perpaduan segar berbagai isian seperti buah segar, jely kenyal, boba lembut, kacang merah, dan kacang hijau. Disajikan dengan es serut, sirup manis, dan susu kental yang creamy. Setiap sendoknya menghadirkan sensasi manis, segar, dan berwarna — nikmat banget untuk pengusir dahaga di hari panas!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Es Campur 30 Porsi', price: 'Rp 418.500', img: '30.png', category: 'es-campur', description: 'Perpaduan segar berbagai isian seperti buah segar, jely kenyal, boba lembut, kacang merah, dan kacang hijau. Disajikan dengan es serut, sirup manis, dan susu kental yang creamy. Setiap sendoknya menghadirkan sensasi manis, segar, dan berwarna — nikmat banget untuk pengusir dahaga di hari panas!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Ayam Gulung (6pcs)', price: 'Rp 9.900', img: 'ayamgulung.png', category: 'gorengan',favorite: true, description: 'Adonan daging ayam pilihan digulung dan digoreng hingga renyah keemasan. Teksturnya lembut di dalam, gurih di luar — camilan favorit semua umur!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Bakso Ayam (6pcs)', price: 'Rp 9.900', img: 'baksoayam.png', category: 'gorengan', description: 'Bakso kenyal dari daging ayam segar, gurih dan juicy. Cocok disantap bersama mie atau jadi lauk tambahan yang bikin kenyang puas.', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Tofu (6pcs)', price: 'Rp 9.900', img: 'tofu.png', category: 'gorengan', description: 'Tahu lembut dengan rasa gurih khas, bisa digoreng renyah atau disajikan dengan saus pilihan. Camilan ringan tapi bikin nagih!', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Otak - Otak (6pcs)', price: 'Rp 9.900', img: 'otakotak.png', category: 'gorengan', description: 'Olahan ikan berbumbu khas yang dipanggang atau digoreng hingga harum. Teksturnya kenyal gurih, makin lezat saat dicocol saus', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Scallop (6pcs)', price: 'Rp 9.900', img: 'scalop.png', category: 'gorengan', description: 'Scallop goreng ini punya cita rasa khas laut yang ringan dan renyah', locations: ['sidoarjo', 'surabaya'] });
-      items.push({ name: 'Ikan Olahan Bintang (6pcs)', price: 'Rp 9.900', img: 'bintang.png', category: 'gorengan', description: 'Pilihan olahan ikan berbentuk bintang yang lucu dan gurih. Renyah di luar, lembut di dalam — cocok jadi lauk tambahan atau camilan seru untuk anak-anak maupun dewasa.', locations: ['sidoarjo', 'surabaya'] });
-      return items; // return harus di akhir
+      // [DIUBAH] Prioritaskan data dari server (Kasir)
+      if (globalMenuData && globalMenuData.length > 0) {
+        return globalMenuData;
+      }
+      
+      // [DIUBAH] Hapus data fallback. Kembalikan array kosong jika data server belum ada.
+      return [];
+    }
+
+    // [BARU] Fungsi untuk merender ikon kategori secara dinamis
+    function renderCategoryIcons(customCategories = null) {
+        const categories = customCategories || getStoredCategories();
+        const container = document.querySelector('.menu-icons');
+        if (!container) return;
+
+        container.innerHTML = categories.map((cat, index) => {
+            // [PERBAIKAN] Gunakan fallback aman jika cat.value kosong
+            const val = cat.value || cat.id || cat.name || '';
+            const groupKey = normalizeKey(val); // Gunakan normalisasi yang konsisten
+            return `
+                <a href="#group-${groupKey}" class="menu-icon ${index === 0 ? 'active' : ''}">
+                    <div class="menu-emoji">${cat.emoji || '🍽️'}</div>
+                    <span style="color: var(--text);">${cat.name}</span>
+                </a>
+            `;
+        }).join('');
     }
 
     function renderGroupedMenus(locationId = 'all') {
@@ -1715,22 +1901,97 @@
       if (!container) return;
       let allItems = getAllItems();
 
+      // [PERBAIKAN] Normalisasi locationId agar tidak sensitif huruf besar/kecil
+      const normalizedLocationId = String(locationId).toLowerCase();
+
       // Filter item berdasarkan lokasi
-      const items = locationId === 'all' 
+      const items = normalizedLocationId === 'all' 
         ? allItems 
-        : allItems.filter(item => item.locations && item.locations.includes(locationId));
+        : allItems.filter(item => item.locations && item.locations.includes(normalizedLocationId));
 
-      const groupOrder = [
-        { key: 'rice-bowl', title: 'Rice Bowl', icon: '🍚' },
-        { key: 'mie', title: 'Mie', icon: '🍜' },
-        { key: 'gorengan', title: 'Gorengan', icon: '🍤' },
-        { key: 'es-campur', title: 'Es Campur', icon: '🍧' },
-        { key: 'minuman', title: 'Minuman', icon: '🍹' },
-      ];
+      // [DIUBAH] Tampilkan indikator loading hanya jika data dari server belum tiba
+      if (!isMenuLoaded) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">⏳</div>
+            <h3 style="color: var(--text);">Sedang Memuat Menu...</h3>
+            <p style="color: var(--muted);">Mengambil data terbaru dari kasir.</p>
+            <button onclick="location.reload()" style="margin-top: 16px; padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Muat Ulang</button>
+          </div>
+        `;
+        return;
+      }
+      
+      // [BARU] Tampilkan pesan jika menu kosong setelah loading selesai
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px;">
+            <p style="color: var(--muted);">Belum ada menu yang tersedia saat ini.</p>
+          </div>
+        `;
+        return;
+      }
 
-      const html = groupOrder.map(group => {
-        const groupItems = items.filter(it => it.category === group.key);
+      // [DIUBAH] groupOrder sekarang dinamis dari localStorage
+      // Menggunakan logika yang sama dengan Kasir: Hanya tampilkan kategori yang didefinisikan
+      let groupOrder = getStoredCategories().map(cat => ({
+          // [PERBAIKAN] Gunakan fallback aman jika cat.value kosong
+          key: normalizeKey(cat.value || cat.id || cat.name), // Normalisasi konsisten
+          title: cat.name,
+          icon: cat.emoji || '🍽️',
+          original: cat // [BARU] Simpan data asli untuk pencocokan ganda
+      }));
+
+      // [DIUBAH] Filter grup yang memiliki item (Hanya tampilkan kategori yang ada isinya)
+      const activeGroups = groupOrder.filter(group => {
+          const groupItems = items.filter(it => {
+            const itemCatNorm = normalizeKey(it.category);
+            if (itemCatNorm === group.key) return true;
+            if (group.original.name && normalizeKey(group.original.name) === itemCatNorm) return true;
+            return false;
+        });
+        return groupItems.length > 0;
+      });
+
+      // [BARU] Update ikon kategori HANYA untuk kategori yang aktif
+      renderCategoryIcons(activeGroups.map(g => ({
+          name: g.title,
+          emoji: g.icon,
+          value: g.key
+      })));
+
+      const html = activeGroups.map(group => {
+        // [DIUBAH] Filter kategori dibuat lebih pintar (mencocokkan ID atau Nama)
+        const groupItems = items.filter(it => {
+            const itemCatNorm = normalizeKey(it.category);
+            
+            // 1. Cek kecocokan dengan ID/Value kategori (misal: rice-bowl)
+            if (itemCatNorm === group.key) return true;
+            
+            // 2. Cek kecocokan dengan Nama kategori (misal: produk kategori "Burger", kategori nama "Burger")
+            if (group.original.name && normalizeKey(group.original.name) === itemCatNorm) return true;
+            
+            return false;
+        });
+        
+        // [PERBAIKAN] Definisi variabel dipindahkan ke atas sebelum digunakan
+        let titleHtml = `<h3 class="group-title">${group.icon} ${group.title}</h3>`;
+        let titleContainerStart = `<div class="group-title-container">`;
+        let titleContainerEnd = `</div>`;
+        if (group.key === 'rice-bowl') {
+            titleHtml = `
+                <h3 class="group-title">${group.icon} ${group.title}</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all" data-group="rice-bowl" title="Semua">🍽️</button>
+                    <button class="filter-btn" data-filter="beef" data-group="rice-bowl" title="Beef">🥩</button>
+                    <button class="filter-btn" data-filter="chicken" data-group="rice-bowl" title="Chicken">🐔</button>
+                </div>`;
+        }
+
+        // [DIUBAH] Sembunyikan kategori jika tidak ada item di dalamnya
+        // [DIUBAH] Pastikan kategori kosong benar-benar disembunyikan (Hapus pesan 'Belum ada menu')
         if (groupItems.length === 0) return '';
+
         const cards = groupItems.map(it => {
           const bestSellerBadge = it.favorite ? '<div class="badge best-seller">★ Best Seller</div>' : '';
           const spicyBadge = it.spicy ? '<div class="badge spicy">🌶️ Hot Pedas</div>' : '';
@@ -1748,41 +2009,33 @@
               `<h3>${it.name}</h3>` +
               `<div class="price-and-controls">` +
                 `<div class="price">${it.price}</div>` +
-                `<div class="cart-controls">` +
-                  `<button class="quantity-btn minus-btn" data-name="${it.name}" data-change="-1" style="display:none;">-</button>` +
+                (isOrderingEnabled ? `<div class="cart-controls">` +
+                  `<button class="quantity-btn minus-btn" data-name="${it.name}" data-change="-1" data-menu='${JSON.stringify(it)}' style="display:none;">-</button>` +
                   `<span class="item-quantity" style="display:none;">0</span>` +
                   `<button class="quantity-btn plus-btn" data-name="${it.name}" data-change="1" data-menu='${JSON.stringify(it)}'>+</button>` +
-                `</div>` +
+                `</div>` : '') +
               `</div>` +
             `</div>` +
           `</div>`
           );
         }).join('');
 
-        // [DIUBAH] Tambahkan filter untuk Rice Bowl
-        let titleHtml = `<h3 class="group-title">${group.icon} ${group.title}</h3>`;
-        let titleContainerStart = `<div class="group-title-container">`;
-        let titleContainerEnd = `</div>`;
-        if (group.key === 'rice-bowl') {
-            titleHtml = `
-                <h3 class="group-title">${group.icon} ${group.title}</h3>
-                <div class="filter-buttons">
-                    <button class="filter-btn active" data-filter="all" data-group="rice-bowl" title="Semua">🍽️</button>
-                    <button class="filter-btn" data-filter="beef" data-group="rice-bowl" title="Beef">🥩</button>
-                    <button class="filter-btn" data-filter="chicken" data-group="rice-bowl" title="Chicken">🐔</button>
-                </div>`;
-        }
-
         return `
           <div class="group-block" id="group-${group.key}">
             ${titleContainerStart}${titleHtml}${titleContainerEnd}
             <div class="h-scroll">${cards}</div>
-            <div class="h-scroll-dots"></div>
+            <div class="h-scroll-dots"></div> <!-- Elemen ini ditambahkan -->
           </div>
         `;
       }).join('');
 
       container.innerHTML = html;
+      
+      // [PERBAIKAN] Panggil initMenuSliders SETELAH menu dirender ke DOM.
+      initMenuSliders();
+      
+      // [FIX] Panggil update kontrol untuk setiap item di keranjang SETELAH menu dirender
+      cart.forEach(item => updateItemControls(item.name));
     }
 
     function loadPendingPoints() {
@@ -1809,11 +2062,11 @@
                 <span class="points-label">Poin Anda:</span>
                 <span class="points-value" id="userPoints">${user.points || '0'}</span>
               </div>
-              <img src="koin.png" alt="Poin" class="points-icon">
+              <img src="https://placehold.co/40x40/png?text=$" alt="Poin" class="points-icon" id="icon-points-display">
             </div>
             <a href="tukarpoint.html" class="exchange-card welcome-card" style="cursor: pointer;">
               <span class="exchange-text">Tukar Poin</span>
-              <img src="tukarpoint.png" alt="Tukar Poin" class="points-icon">
+              <img src="https://placehold.co/40x40/png?text=TP" alt="Tukar Poin" class="points-icon" id="icon-exchange-display">
             </a>
           </div>
         `;
@@ -1871,6 +2124,7 @@ function handleHeaderScroll() {
       header.classList.remove('scrolled');
     }
   });
+  // Header sekarang statis putih, tidak perlu efek scroll
 }
 
 
@@ -1938,15 +2192,15 @@ function handleHeaderScroll() {
       });
     }
     // Tambahkan style untuk tombol filter aktif
-    const style = document.createElement('style');
-    style.textContent = `
+    const filterStyle = document.createElement('style');
+    filterStyle.textContent = `
         .filter-btn.active, .menu-icon.active .menu-emoji {
             background-color: var(--primary) !important;
             color: var(--primary-text) !important;
             border-color: var(--primary) !important;
         }
     `;
-    document.head.appendChild(style);
+    document.head.appendChild(filterStyle);
     // --- FUNGSI BARU UNTUK SLIDER OUTLET UTAMA ---
     function initOutletSlider() {
       const container = document.getElementById('outletSlider');
@@ -1959,7 +2213,6 @@ function handleHeaderScroll() {
       // [BARU] Variabel untuk dots
       const dotsContainer = document.getElementById('mainOutletDots');
       let dots = [];
-      let autoSlideInterval;
       let userScrollTimeout;
 
       // [BARU] Deklarasi variabel untuk fungsionalitas swipe
@@ -1998,7 +2251,7 @@ function handleHeaderScroll() {
       function startAutoSlide() {
         // [PERBAIKAN] Mengaktifkan kembali pergeseran otomatis
         stopAutoSlide(); // Hentikan dulu jika sudah ada
-        autoSlideInterval = setInterval(() => {
+        window.mainOutletInterval = setInterval(() => {
           const nextIndex = (currentIndex + 1) % totalSlides;
           goToSlide(nextIndex);
         }, 10000); // Geser setiap 10 detik
@@ -2006,7 +2259,7 @@ function handleHeaderScroll() {
 
       // Fungsi untuk menghentikan auto-slide
       function stopAutoSlide() {
-        clearInterval(autoSlideInterval);
+        if (window.mainOutletInterval) clearInterval(window.mainOutletInterval);
       }
       // [PERBAIKAN] Mulai pergeseran otomatis saat halaman dimuat
       startAutoSlide();
@@ -2082,6 +2335,10 @@ function handleHeaderScroll() {
     function initOutletImageSliders() {
       // [PERBAIKAN] Logika untuk slider gambar di dalam kartu outlet
       const sliders = document.querySelectorAll('.outlet-image-slider');
+      
+      // Bersihkan interval lama
+      window.outletImageIntervals.forEach(i => clearInterval(i));
+      window.outletImageIntervals = [];
 
       sliders.forEach(slider => {
         const track = slider.querySelector('.outlet-image-track');
@@ -2131,6 +2388,7 @@ function handleHeaderScroll() {
             const nextIndex = (currentIndex + 1) % totalImages;
             goToImage(nextIndex);
           }, 3000); // Geser setiap 3 detik
+          window.outletImageIntervals.push(autoSlideInterval);
         }
 
         // 5. Fungsi untuk menghentikan pergeseran otomatis
@@ -2164,20 +2422,18 @@ function handleHeaderScroll() {
 
     // --- FUNGSI BARU UNTUK INDIKATOR SLIDER MENU ---
     function initMenuSliders() {
-      const groups = document.querySelectorAll('.group-block');
-      groups.forEach(group => {
-        const scrollContainer = group.querySelector('.h-scroll');
-        const dotsContainer = group.querySelector('.h-scroll-dots');
-        if (!scrollContainer || !dotsContainer) return;
+      // [DIUBAH] Menggunakan selektor yang lebih umum untuk mencakup semua slider
+      const sliders = document.querySelectorAll('.h-scroll');
+      sliders.forEach(scrollContainer => {
+        // Cari kontainer titik-titik yang merupakan saudara setelahnya
+        const dotsContainer = scrollContainer.nextElementSibling;
+        // Pastikan kontainer titik-titik ada dan memiliki kelas yang benar
+        if (!dotsContainer || !dotsContainer.classList.contains('h-scroll-dots')) return;
 
         // Fungsi untuk membuat dan memperbarui dots
         const setupDots = () => {
-          // Hanya jalankan jika scrollWidth lebih besar dari clientWidth
-          if (scrollContainer.scrollWidth <= scrollContainer.clientWidth) {
-            dotsContainer.innerHTML = ''; // Kosongkan jika tidak bisa di-scroll
-            return;
-          }
-
+          // [DIUBAH] Hapus kondisi agar indikator selalu dibuat,
+          // bahkan jika tidak bisa di-scroll.
           const pageCount = Math.ceil(scrollContainer.scrollWidth / scrollContainer.clientWidth);
           dotsContainer.innerHTML = ''; // Kosongkan dots sebelum membuat yang baru
           for (let i = 0; i < pageCount; i++) {
@@ -2197,6 +2453,13 @@ function handleHeaderScroll() {
           dots.forEach((dot, index) => {
             dot.classList.toggle('active', index === currentPage);
           });
+
+          // [BARU] Logika untuk menyembunyikan panah di ujung scroll
+          const groupBlock = scrollContainer.closest('.group-block');
+          if (groupBlock) {
+              const isAtEnd = scrollContainer.scrollLeft + scrollContainer.clientWidth >= scrollContainer.scrollWidth - 5; // Toleransi 5px
+              groupBlock.classList.toggle('scrolled-to-end', isAtEnd);
+          }
         };
 
         // Event listener saat di-scroll
@@ -2210,20 +2473,111 @@ function handleHeaderScroll() {
 
     // --- FUNGSI BARU UNTUK LOGIKA KERANJANG & CHECKOUT ---
     let cart = []; // [DIUBAH] Pindahkan deklarasi keranjang ke scope global script
+
+    // [BARU] Fungsi helper dipindahkan ke scope global
+    function parsePrice(priceString) {
+        if (!priceString) return 0;
+        if (typeof priceString === 'number') return priceString;
+        return parseFloat(String(priceString).replace(/[^0-9]/g, ''));
+    }
+
+    function formatPrice(price) {
+        return `Rp ${Math.round(price).toLocaleString('id-ID')}`;
+    }
+
+    // [BARU] Fungsi updateCartUI dipindahkan ke scope global
+    function updateCartUI() {
+        const floatingCartBtn = document.getElementById('floatingCartBtn');
+        const cartItemCount = document.getElementById('cartItemCount');
+        const cartTotalPrice = document.getElementById('cartTotalPrice');
+        
+        if (!floatingCartBtn || !cartItemCount || !cartTotalPrice) return;
+
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+        if (totalItems > 0 && isOrderingEnabled) {
+            floatingCartBtn.classList.add('show');
+            cartItemCount.textContent = totalItems;
+        } else {
+            floatingCartBtn.classList.remove('show');
+        }
+
+        const totalPrice = cart.reduce((sum, item) => sum + (parsePrice(item.price) * item.quantity), 0);
+        cartTotalPrice.textContent = formatPrice(totalPrice);
+    }
+
+    // [BARU] Fungsi goToCheckoutPage dipindahkan ke scope global
+    window.goToCheckoutPage = function() {
+        if (!isOrderingEnabled) return; // Cegah checkout jika dinonaktifkan
+        localStorage.setItem('rbm_cart', JSON.stringify(cart));
+        window.location.href = 'checkout.html';
+    }
+
+    // [DIUBAH] Fungsi untuk update kontrol pada kartu item dipindahkan ke scope global
+    function updateItemControls(itemName) {
+        // Update semua kartu yang cocok dengan nama item
+        const cards = document.querySelectorAll(`.h-card[data-item-name="${itemName}"]`);
+        if (cards.length === 0) return;
+
+        // Hitung total kuantitas untuk item ini (termasuk semua varian)
+        const totalQuantity = cart
+            .filter(item => item.name === itemName)
+            .reduce((sum, item) => sum + item.quantity, 0);
+
+        cards.forEach(card => {
+            const minusBtn = card.querySelector('.minus-btn');
+            const quantitySpan = card.querySelector('.item-quantity');
+            const plusBtn = card.querySelector('.plus-btn');
+
+            if (minusBtn) minusBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
+            if (quantitySpan) {
+                quantitySpan.style.display = totalQuantity > 0 ? 'inline' : 'none';
+                quantitySpan.textContent = totalQuantity;
+            }
+            if (plusBtn) plusBtn.style.marginLeft = totalQuantity > 0 ? '0' : 'auto';
+        });
+    }
+
     function initCart() {
         // [BARU] Muat keranjang dari localStorage jika ada
         const savedCart = localStorage.getItem('rbm_cart');
         if (savedCart) {
             cart = JSON.parse(savedCart);
-            updateCartUI();
-            cart.forEach(item => updateItemControls(item.name));
+            updateCartUI(); // Perbarui tombol keranjang melayang
         }
 
         window.updateCart = function(itemName, change, menuData) {
+            // Cek apakah fitur pesan aktif
+            if (!isOrderingEnabled) {
+                return; // Jangan lakukan apa-apa jika dinonaktifkan
+            }
+
+            // [DIUBAH] Logika untuk menampilkan pop-up varian mie
+            if (change < 0 && menuData && menuData.category === 'mie') {
+                const variantsInCart = cart.filter(item => item.name === itemName);
+                // Jika ada lebih dari satu varian di keranjang, atau hanya satu tapi kita tetap ingin konfirmasi
+                if (variantsInCart.length > 0) {
+                    showMieRemoveOptionPopup(itemName);
+                    return; // Hentikan eksekusi, tunggu input dari pop-up
+                }
+            }
+
+            if (change > 0 && menuData && menuData.category === 'mie') {
+                showMieOptionPopup(menuData, change);
+                return; // Hentikan eksekusi lebih lanjut, tunggu input dari pop-up
+            }
+
             let item = cart.find(item => item.name === itemName);
 
             if (item) {
                 item.quantity += change;
+            } else if (change > 0 && menuData && menuData.category === 'mie') {
+                // Ini menangani penambahan item mie yang sudah ada variannya
+                // Cari item yang namanya diawali dengan nama dasar mie
+                let existingMieVariant = cart.find(i => i.name.startsWith(itemName));
+                if (existingMieVariant) {
+                    existingMieVariant.quantity += change;
+                }
             } else if (change > 0 && menuData) {
                 cart.push({ ...menuData, quantity: 1, note: '' });
             }
@@ -2238,57 +2592,131 @@ function handleHeaderScroll() {
             updateItemControls(itemName);
         }
 
-        // [DIUBAH] Fungsi untuk update kontrol pada kartu item
-        function updateItemControls(itemName) {
-            const itemInCart = cart.find(item => item.name === itemName);
-            const card = document.querySelector(`.h-card[data-item-name="${itemName}"]`);
-            if (!card) return;
+    }
 
-            const minusBtn = card.querySelector('.minus-btn');
-            const quantitySpan = card.querySelector('.item-quantity');
-            const plusBtn = card.querySelector('.plus-btn');
-            const quantity = itemInCart ? itemInCart.quantity : 0;
+    // [BARU] Fungsi untuk menampilkan pop-up pilihan varian mie
+    function showMieOptionPopup(menuData, quantityChange) {
+        const popup = document.getElementById('mieOptionPopup');
+        const titleEl = document.getElementById('mieOptionPopupTitle');
+        const optionBtns = popup.querySelectorAll('.option-btn');
+        const saveBtn = document.getElementById('saveMieOptionBtn');
 
-            minusBtn.style.display = quantity > 0 ? 'inline-flex' : 'none';
-            quantitySpan.style.display = quantity > 0 ? 'inline' : 'none';
-            plusBtn.style.marginLeft = quantity > 0 ? '0' : 'auto';
-            quantitySpan.textContent = quantity;
-        }
+        titleEl.textContent = `Pilih Varian untuk ${menuData.name}`;
+        popup.classList.add('show');
 
-        // Fungsi untuk memperbarui tampilan keranjang (ikon dan popup)
-        function updateCartUI() {
-            const floatingCartBtn = document.getElementById('floatingCartBtn');
-            const cartItemCount = document.getElementById('cartItemCount');
-            const cartTotalPrice = document.getElementById('cartTotalPrice');
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        // Event listener untuk memilih opsi
+        optionBtns.forEach(btn => {
+            btn.onclick = () => {
+                optionBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            };
+        });
 
-            if (totalItems > 0) {
-                floatingCartBtn.classList.add('show');
-                cartItemCount.textContent = totalItems;
+        // Event listener untuk tombol konfirmasi
+        saveBtn.onclick = () => {
+            const activeBtn = popup.querySelector('.option-btn.active');
+            const variant = activeBtn.dataset.variant;
+
+            // [DIUBAH] Cari item yang sama persis (nama dan varian) di keranjang
+            const noteText = `Varian: Mie ${variant}`;
+            let existingItem = cart.find(item => item.name === menuData.name && item.note === noteText);
+
+            if (existingItem) {
+                // Jika sudah ada, cukup tambahkan jumlahnya
+                existingItem.quantity += quantityChange;
             } else {
-                floatingCartBtn.classList.remove('show');
+                // Jika belum ada, buat item baru
+                const newItem = {
+                    ...menuData,
+                    name: menuData.name,
+                    note: noteText,
+                    quantity: quantityChange,
+                };
+                cart.push(newItem);
             }
 
-            const totalPrice = cart.reduce((sum, item) => sum + (parsePrice(item.price) * item.quantity), 0);
-            cartTotalPrice.textContent = formatPrice(totalPrice);
-        }
-
-        // Fungsi helper untuk mengubah string harga (misal: 'Rp 25.000') menjadi angka
-        function parsePrice(priceString) {
-            if (!priceString) return 0;
-            return parseFloat(priceString.replace(/[^0-9]/g, ''));
-        }
-
-        // Fungsi helper untuk format angka menjadi string harga (misal: Rp 25.000)
-        function formatPrice(price) {
-            return `Rp ${Math.round(price).toLocaleString('id-ID')}`;
-        }
-
-        // [BARU] Fungsi untuk menyimpan keranjang dan pindah ke halaman checkout
-        window.goToCheckoutPage = function() {
             localStorage.setItem('rbm_cart', JSON.stringify(cart));
-            window.location.href = 'checkout.html';
+
+            // [DIUBAH] Update UI tanpa refresh halaman
+            updateCartUI();
+            // Perbarui kontrol (+/-) untuk semua kartu dengan nama item yang sama
+            updateItemControls(menuData.name);
+            popup.classList.remove('show');
+        };
+    }
+
+    // [BARU] Fungsi untuk menampilkan pop-up untuk mengurangi varian mie
+    function showMieRemoveOptionPopup(itemName) {
+        const popup = document.getElementById('mieRemoveOptionPopup');
+        const titleEl = document.getElementById('mieRemoveOptionPopupTitle');
+        const optionsContainer = document.getElementById('mieRemoveOptionsContainer');
+        const closeBtn = document.getElementById('closeMieRemoveBtn');
+        const confirmBtn = document.getElementById('confirmMieRemoveBtn');
+        let selectedItem = null;
+
+        titleEl.textContent = `Kurangi Varian untuk ${itemName}`;
+        optionsContainer.innerHTML = ''; // Kosongkan kontainer
+
+        // Cari semua varian dari item ini yang ada di keranjang
+        const variantsInCart = cart.filter(item => item.name === itemName);
+
+        if (variantsInCart.length === 0) return; // Seharusnya tidak terjadi
+
+        // Sembunyikan tombol konfirmasi pada awalnya
+        confirmBtn.style.display = 'none';
+        closeBtn.style.flex = '1'; // Pastikan tombol batal mengisi ruang
+        selectedItem = null; // Reset pilihan
+
+        // Buat tombol untuk setiap varian yang ada di keranjang
+        variantsInCart.forEach((item, index) => {
+            const btn = document.createElement('button');
+            btn.classList.add('option-btn');
+            
+            // [DIUBAH] Menambahkan deskripsi varian dan jumlah di keranjang
+            let description = 'Varian standar.';
+            if (item.note.includes('Goreng')) {
+                description = 'Mie yang digoreng dengan bumbu khas, disajikan kering tanpa kuah.';
+            } else if (item.note.includes('Basah')) {
+                description = 'Mie yang disajikan dengan kuah kaldu gurih yang melimpah.';
+            }
+
+            btn.onclick = () => {
+                // Logika pemilihan, bukan langsung mengurangi
+                selectedItem = item;
+                optionsContainer.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Tampilkan tombol konfirmasi
+                confirmBtn.style.display = 'block';
+                closeBtn.style.flex = '0.5'; // Perkecil tombol batal
+            };
+            btn.innerHTML = `
+                <strong>${item.note.replace('Varian: ', '')} <span style="font-weight:normal; color: var(--muted);">(${item.quantity})</span></strong>
+                <small>${description}</small>
+            `;
+            optionsContainer.appendChild(btn);
+        });
+
+        // [BARU] Otomatis pilih item pertama jika ada
+        const firstOptionButton = optionsContainer.querySelector('.option-btn');
+        if (firstOptionButton) {
+            firstOptionButton.click(); // Simulasikan klik untuk memilih item pertama
         }
+
+        // Event listener untuk tombol konfirmasi
+        confirmBtn.onclick = () => {
+            if (!selectedItem) return;
+
+            selectedItem.quantity -= 1;
+            cart = cart.filter(i => i.quantity > 0);
+            localStorage.setItem('rbm_cart', JSON.stringify(cart));
+            updateCartUI();
+            updateItemControls(itemName);
+            popup.classList.remove('show');
+        };
+
+        closeBtn.onclick = () => popup.classList.remove('show');
+        popup.classList.add('show');
     }
 
     // [BARU] Fungsi untuk mengelola pop-up tipe pesanan
@@ -2370,7 +2798,9 @@ function handleHeaderScroll() {
         // Update tampilan tombol melayang
         const floatingTableBtn = document.getElementById('floatingTableBtn');
         document.getElementById('floatingTableNumber').textContent = tableNumberFromUrl;
-        floatingTableBtn.classList.add('show');
+        if (isOrderingEnabled) {
+            floatingTableBtn.classList.add('show');
+        }
     }
 
     // [BARU] Fungsi untuk menampilkan notifikasi pop-up kustom
@@ -2405,6 +2835,8 @@ function handleHeaderScroll() {
                     // [BARU] Mainkan suara notifikasi
                     const sound = document.getElementById('cashier-notification-sound');
                     if (sound) {
+                        // [BARU] Set src dinamis saat dibutuhkan
+                        if (!sound.src) sound.src = "notification_ready.mp3";
                         sound.play().catch(error => console.log("Gagal memutar suara notifikasi:", error));
                     }
 
@@ -2420,20 +2852,245 @@ function handleHeaderScroll() {
         });
     }
 
+    // [BARU] Fungsi Load Pengaturan dari Firebase (Logo, Promo, Running Text)
+    function loadAppSettings() {
+      if (!db) return;
+      
+      // 1. Definisi fungsi untuk menerapkan pengaturan ke UI
+      const applySettings = (settings) => {
+          if (!settings) return;
 
+          // [BARU] Update Logo Toko
+          if (settings.logo) {
+              const logoImg = document.querySelector('.logo img');
+              if (logoImg) logoImg.src = settings.logo;
+          }
+
+          // [BARU] Update Ikon Poin
+          if (settings.point_icon) {
+              const pointIcon = document.getElementById('icon-points-display');
+              if (pointIcon) pointIcon.src = settings.point_icon;
+          }
+
+          // [BARU] Update Ikon Tukar Poin
+          if (settings.exchange_icon) {
+              const exchangeIcon = document.getElementById('icon-exchange-display');
+              if (exchangeIcon) exchangeIcon.src = settings.exchange_icon;
+          }
+
+          // 1. Update Promo Popup
+          const promoData = settings.promo_popup || settings.promo;
+          if (promoData && promoData.image) {
+              const promoImg = document.querySelector('#promoPopup img');
+              if (promoImg) promoImg.src = promoData.image;
+          }
+
+          // 2. Update Promo Slider (Main)
+          if (settings.promo_slider && Array.isArray(settings.promo_slider)) {
+             const slider = document.getElementById('promoSlider');
+             if (slider && settings.promo_slider.length > 0) {
+                 slider.innerHTML = settings.promo_slider.map(img => 
+                   `<div class="promo-item"><img src="${img}" alt="Promo Utama"></div>`
+                 ).join('');
+                 initPromoSlider(); // Re-init slider
+             }
+          }
+
+          // 3. Update Special Offers
+          if (settings.special_offers && Array.isArray(settings.special_offers)) {
+             const grid = document.querySelector('.special-offer-grid');
+             if (grid && settings.special_offers.length > 0) {
+                 grid.innerHTML = settings.special_offers.map(offer => `
+                    <a href="${offer.link || '#'}" target="_blank" class="special-offer-card" data-platform="${offer.platform || ''}">
+                        <div class="offer-image" style="height: 100%;">
+                            <img src="${offer.image}" alt="${offer.alt || 'Promo'}" style="width: 100%; height: 100%; object-fit: contain; padding: 10px;">
+                        </div>
+                    </a>
+                 `).join('');
+             }
+          }
+
+          // 4. Update Outlets
+          if (settings.outlets && Array.isArray(settings.outlets)) {
+             const track = document.querySelector('#outletSlider .outlet-slider-track');
+             const dotsContainer = document.getElementById('mainOutletDots');
+             
+             if (track && settings.outlets.length > 0) {
+                 if(dotsContainer) dotsContainer.innerHTML = '';
+
+                 track.innerHTML = settings.outlets.map(outlet => {
+                     const images = outlet.images || [];
+                     const imgsHtml = images.map(src => `<img src="${src}" alt="${outlet.name}">`).join('');
+                     
+                     return `
+                     <div class="outlet-slide" data-outlet-id="${outlet.id || 'outlet'}">
+                        <div class="outlet-image-slider">
+                            <div class="outlet-image-track">${imgsHtml}</div>
+                            <div class="outlet-image-dots"></div>
+                        </div>
+                        <div class="outlet-info">
+                            <h3>${outlet.name}</h3>
+                            <div class="outlet-links">
+                                <p style="font-size: 14px;">Reservasi: <a href="https://wa.me/${outlet.phone}" target="_blank" style="display: inline; padding: 0; background: none;">${outlet.phone_display || outlet.phone}</a></p>
+                                <a class="map-link" href="${outlet.map_link}" target="_blank">Lihat di Google Maps 📍</a>
+                            </div>
+                        </div>
+                    </div>`;
+                 }).join('');
+                 
+                 setTimeout(() => {
+                     initOutletSlider(); 
+                     initOutletImageSliders();
+                 }, 100);
+             }
+          }
+      };
+
+      // 2. Coba load dari LocalStorage dulu (Cache) agar instan
+      const cachedSettings = localStorage.getItem('rbm_customer_app_settings');
+      if (cachedSettings) {
+          try {
+              applySettings(JSON.parse(cachedSettings));
+          } catch (e) {
+              console.error('Error parsing cached settings:', e);
+          }
+      }
+
+      // 3. Listen ke Firebase untuk update terbaru
+      db.ref('customer_app_settings').on('value', (snapshot) => {
+          const settings = snapshot.val();
+          if (!settings) return;
+
+          // Simpan ke cache untuk kunjungan berikutnya
+          localStorage.setItem('rbm_customer_app_settings', JSON.stringify(settings));
+          
+          // Terapkan pengaturan
+          applySettings(settings);
+      }, (error) => {
+          console.warn("Gagal memuat pengaturan aplikasi (Firebase):", error.message);
+      });
+    }
+
+    // [BARU] Fungsi untuk update elemen statis (Paket) dan banner
+    function updateAppModeUI() {
+        // 1. Update Paket Section (Hardcoded HTML)
+        const paketControls = document.querySelectorAll('#group-paket .cart-controls');
+        paketControls.forEach(el => {
+            el.style.display = isOrderingEnabled ? 'flex' : 'none';
+        });
+
+        // 2. Update Banner Mode Katalog
+        // [DIUBAH] Banner dihapus sesuai permintaan (Jangan ada tulisan Mode Katalog)
+        const existingBanner = document.getElementById('catalog-mode-banner');
+        if (existingBanner) existingBanner.remove();
+        
+        // 3. Update Keranjang UI (Sembunyikan jika disabled)
+        updateCartUI();
+
+        // 4. [BARU] Sembunyikan Tombol Meja jika fitur pesan dinonaktifkan
+        const floatingTableBtn = document.getElementById('floatingTableBtn');
+        if (floatingTableBtn) {
+            if (!isOrderingEnabled) {
+                floatingTableBtn.classList.remove('show');
+            } else {
+                // Kembalikan logika tampilan tombol meja jika diaktifkan kembali
+                const savedOrderDetails = JSON.parse(localStorage.getItem('rbm_order_details')) || {};
+                if (savedOrderDetails.type === 'Dine-in' && savedOrderDetails.tableNumber) {
+                    floatingTableBtn.classList.add('show');
+                }
+            }
+        }
+
+        // 5. [BARU] Sembunyikan Link Riwayat di Bottom Nav jika fitur pesan mati
+        const riwayatLink = document.querySelector('.bottom-link[href="riwayat.html"]');
+        const bottomNav = document.querySelector('.bottom-nav');
+        if (riwayatLink) {
+            if (!isOrderingEnabled) {
+                riwayatLink.style.display = 'none';
+                if (bottomNav) bottomNav.style.gridTemplateColumns = 'repeat(5, 1fr)';
+            } else {
+                riwayatLink.style.display = 'flex';
+                if (bottomNav) bottomNav.style.gridTemplateColumns = 'repeat(6, 1fr)';
+            }
+        }
+    }
+
+    // [BARU] Fungsi untuk mengambil pengaturan aplikasi dari server
+    async function fetchAppSettings() {
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'getAppSettings' })
+            });
+            const result = await response.json();
+            if (result.status === 'success' && result.data) {
+                // Mengambil status fitur pesan (misal key: isOrderEnabled)
+                if (typeof result.data.isOrderEnabled !== 'undefined') {
+                    isOrderingEnabled = result.data.isOrderEnabled === true || result.data.isOrderEnabled === 'true';
+                }
+                updateAppModeUI(); // [OPTIMASI] Update UI segera setelah data diterima
+            }
+        } catch (error) {
+            console.log('Gagal memuat pengaturan, menggunakan default (Aktif).');
+            isOrderingEnabled = true; // Fallback ke aktif jika gagal memuat
+            updateAppModeUI();
+        }
+    }
+
+    // [BARU] Fungsi backup ambil setting dari Firebase
+    function fetchFirebaseSettings() {
+        if (!db) return;
+        db.ref('customer_app_settings').on('value', (snapshot) => {
+            const settings = snapshot.val();
+            if (settings) {
+                // [FIX] Cek ordering_enabled (sesuai customer-settings.html)
+                if (typeof settings.ordering_enabled !== 'undefined') {
+                    isOrderingEnabled = settings.ordering_enabled === true;
+                }
+                // Refresh UI saat setting berubah realtime
+                updateAppModeUI();
+                renderGroupedMenus(); // Re-render dynamic menus
+            }
+        });
+    }
 
     async function init() {
       handlePromoPopup();
+      
+      // [OPTIMASI] Hapus 'await' agar tidak memblokir tampilan. Biarkan berjalan di background.
+      fetchAppSettings(); 
+      fetchFirebaseSettings(); // Listen perubahan realtime dari Firebase
+      
       // Pastikan user sudah login; jika belum, arahkan ke login
       initPromoSlider();
       loadPendingPoints();
       handleHeaderScroll(); // <-- Panggil fungsi header scroll
       findNearestStore(); // <-- TAMBAHKAN PANGGILAN FUNGSI INI
       initCart(); // <-- PANGGIL FUNGSI KERANJANG DULU
+      
+      // [DIUBAH] Tampilkan loading state manual (Cache dimatikan, load dari Firebase)
+      const container = document.getElementById('groupedMenuContainer');
+      if (container) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 40px 20px;">
+              <div style="font-size: 48px; margin-bottom: 16px;">⏳</div>
+              <h3 style="color: var(--text);">Sedang Memuat Menu...</h3>
+              <p style="color: var(--muted);">Mengambil data terbaru dari server.</p>
+            </div>
+          `;
+      }
+
+      if (db) {
+          initFirebaseMenu(); // <-- Ambil data menu dari Firebase (Lebih Cepat)
+          loadAppSettings(); // <-- [BARU] Ambil pengaturan tampilan dari Firebase
+      } else {
+          console.error("Firebase tidak terinisialisasi. Cek koneksi internet atau konfigurasi.");
+      }
+
       setupEventListeners(); // <-- BARU PANGGIL EVENT LISTENER SETELAHNYA
       initOutletSlider(); // <-- PANGGIL FUNGSI SLIDER OUTLET
       initOutletImageSliders(); // <-- PANGGIL FUNGSI BARU UNTUK SLIDER GAMB
-      initMenuSliders(); // <-- PANGGIL FUNGSI BARU UNTUK INDIKATOR MENU
       setupOrderTypePopup(); // <-- PANGGIL FUNGSI POPUP TIPE PESANAN
       showTablePopupOnLoad(); // <-- [BARU] Panggil fungsi untuk menampilkan pop-up meja
       listenForCashierNotifications(); // <-- [BARU] Panggil fungsi untuk mendengarkan notifikasi
@@ -2445,6 +3102,10 @@ function handleHeaderScroll() {
       // Smooth scroll saat ikon kategori diklik
       categoryLinks.forEach(anchor => {
           anchor.addEventListener('click', function (e) {
+              // [FIX] Tambahkan logika untuk mengubah kelas 'active' saat diklik
+              categoryLinks.forEach(link => link.classList.remove('active'));
+              this.classList.add('active');
+
               e.preventDefault();
               const targetId = this.getAttribute('href');
               const targetElement = document.querySelector(targetId);
@@ -2464,9 +3125,9 @@ function handleHeaderScroll() {
       // Highlight kategori aktif saat scroll menggunakan Intersection Observer
       const observer = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
-              const id = entry.target.getAttribute('id');
-              const correspondingLink = document.querySelector(`.menu-icon[href="#${id}"]`);
               if (entry.isIntersecting) {
+                  const id = entry.target.getAttribute('id');
+                  const correspondingLink = document.querySelector(`.menu-icon[href="#${id}"]`);
                   categoryLinks.forEach(link => link.classList.remove('active'));
                   if (correspondingLink) {
                       correspondingLink.classList.add('active');
@@ -2481,7 +3142,6 @@ function handleHeaderScroll() {
 
       const cachedUserData = JSON.parse(localStorage.getItem('rbm_user') || 'null');
       initCart(); // Panggil initCart untuk memuat keranjang dari localStorage
-      
       if (!cachedUserData || !cachedUserData.phone) {
         console.log('User belum login. Menampilkan halaman sebagai tamu.');
         displayUserData(null); // Tampilkan UI untuk tamu
@@ -2491,9 +3151,11 @@ function handleHeaderScroll() {
         // Lakukan sinkronisasi data dengan server di latar belakang
         await syncUserDataFromSheets(cachedUserData.phone);
       }
+
+      updateAppModeUI(); // Terapkan UI mode katalog
     }
     
     document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
-</html>
+</html> 

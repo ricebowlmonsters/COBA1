@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // [ANTI-FLASH] Cek status fitur pesan sebelum render
+    try {
+      var _s = JSON.parse(localStorage.getItem('rbm_customer_app_settings') || '{}');
+      if (_s.ordering_enabled === false || _s.ordering_enabled === 'false') {
+        window.location.replace('index.html');
+      }
+    } catch(e){}
+  </script>
   <title>Riwayat Pesanan - Rice Bowl Monster</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +27,9 @@
         --status-ready: #3b82f6;
         --status-done: #8b5cf6;
     }
-    body { background-color: var(--bg); }
+    body { visibility: hidden; opacity: 0; transition: opacity 0.2s; } /* [ANTI-FLASH] Sembunyikan body awal */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--text); }
     main { padding: 16px; }
     .empty-state {
       padding: 40px 20px;
@@ -163,11 +174,50 @@
         font-weight: 600;
         font-size: 13px;
     }
+    /* [BARU] Style untuk tombol hapus */
+    .delete-btn {
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 20px;
+        cursor: pointer;
+        padding: 4px;
+        line-height: 1;
+    }
+    /* [BARU] Override Bottom Nav untuk 6 item */
+    .bottom-nav {
+      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      background: white; border-radius: 50px;
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 8px; z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .bottom-link {
+      display: flex; flex-direction: column; align-items: center;
+      text-decoration: none; color: #888; padding: 6px 4px;
+      font-size: 10px; gap: 4px;
+      font-family: serif;
+    }
+    .bottom-link .icon { font-size: 18px; }
+    .bottom-link.active { color: #4C2A85; font-weight: 600; }
+
+    /* [BARU] Header Fixed Style */
+    .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        padding: 10px 16px;
+        display: flex; align-items: center; gap: 16px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .back-btn { text-decoration: none; font-size: 24px; font-weight: bold; color: #333; }
+    .page-title { font-size: 18px; font-weight: 700; margin: 0; flex-grow: 1; text-align: center; padding-right: 24px; }
   </style>
 </head>
 <body>
 
-  <header class="app-header simple">
+  <header class="app-header">
     <a href="index.html" class="back-btn" aria-label="Kembali">❮</a>
     <h1 class="page-title">Riwayat Pesanan</h1>
   </header>
@@ -181,6 +231,7 @@
   <nav class="bottom-nav">
     <a class="bottom-link" href="index.html"> <span class="icon">🏠</span> <span>Home</span> </a>
     <a class="bottom-link" href="tukarpoint.html"> <span class="icon">🎁</span> <span>Tukar Poin</span> </a>
+    <a class="bottom-link" href="diskon.html"> <span class="icon">🏷️</span> <span>Diskon</span> </a>
     <a class="bottom-link active" href="riwayat.html"> <span class="icon">🧾</span> <span>Riwayat</span> </a>
     <a class="bottom-link" href="lokasi.html"> <span class="icon">📍</span> <span>Lokasi</span> </a>
     <a class="bottom-link" href="akun.html"> <span class="icon">👤</span> <span>Akun</span> </a>
@@ -195,9 +246,67 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      // [ANTI-FLASH] Cek ulang sebelum menampilkan body
+      try {
+        var _s = JSON.parse(localStorage.getItem('rbm_customer_app_settings') || '{}');
+        if (_s.ordering_enabled === false || _s.ordering_enabled === 'false') {
+           return; // STOP! Jangan tampilkan body, biarkan redirect terjadi
+        }
+      } catch(e){}
+
+      // Tampilkan body HANYA jika fitur aktif
+      document.body.style.visibility = 'visible';
+      document.body.style.opacity = '1';
+
       const container = document.getElementById('history-container');
       let history = JSON.parse(localStorage.getItem('rbm_order_history') || '[]');
       const userInfo = JSON.parse(localStorage.getItem('rbm_user') || '{}');
+
+      // [BARU] Cek Status Fitur Pesan (Mode Katalog)
+      function checkAppMode() {
+          const cachedSettings = localStorage.getItem('rbm_customer_app_settings');
+          if (cachedSettings) {
+              try {
+                  const settings = JSON.parse(cachedSettings);
+                  if (settings.ordering_enabled === false) {
+                      window.location.replace('index.html');
+                  }
+              } catch (e) { console.error(e); }
+          }
+      }
+      checkAppMode();
+
+      // [BARU] Fungsi untuk menghapus item riwayat
+      window.deleteHistoryItem = function(orderId, event) {
+        event.stopPropagation(); // Mencegah navigasi ke halaman detail
+        
+        // Konfirmasi sebelum menghapus
+        if (confirm('Apakah Anda yakin ingin menghapus riwayat pesanan ini?')) {
+          // Hapus dari array history
+          history = history.filter(order => order.id !== orderId);
+          // Perbarui localStorage
+          localStorage.setItem('rbm_order_history', JSON.stringify(history));
+          // Render ulang tampilan
+          renderHistory();
+        }
+      }
+
+      // [BARU] Fungsi navigasi ke detail (lebih aman daripada inline onclick)
+      window.viewOrderDetail = function(orderId) {
+        window.location.href = 'riwayat-detail.html?id=' + orderId;
+      }
+
+      // [BARU] Fungsi untuk order ulang / ubah metode
+      window.repeatOrder = function(orderId, event) {
+        event.stopPropagation();
+        const order = history.find(o => o.id === orderId);
+        if (!order) return;
+        localStorage.setItem('rbm_cart', JSON.stringify(order.items));
+        localStorage.setItem('rbm_payment_info', JSON.stringify({ ...order.payment, total: order.payment.total }));
+        localStorage.setItem('rbm_order_details', JSON.stringify(order.details));
+        localStorage.setItem('rbm_outlet_info', JSON.stringify(order.outlet));
+        window.location.href = 'payment.html?editOrderId=' + order.id;
+      }
 
       // [BARU] Fungsi untuk merender kartu riwayat
       function renderHistory() {
@@ -231,20 +340,19 @@
 
           const outletName = order.outlet?.name || 'Outlet Tidak Diketahui';
           
-          const orderAgainAction = `
-              localStorage.setItem('rbm_cart', '${JSON.stringify(order.items)}');
-              localStorage.setItem('rbm_payment_info', '${JSON.stringify(order.payment)}');
-              localStorage.setItem('rbm_order_details', '${JSON.stringify(order.details)}');
-              window.location.href = 'payment.html';
-          `;
-
           let actionButtonsHtml = '';
-          if (status.toLowerCase() === 'belum dibayar' || status.toLowerCase() === 'baru') {
-              actionButtonsHtml = `<a href="#" onclick="event.stopPropagation(); ${orderAgainAction.replace(/"/g, '&quot;')}" class="order-again-btn">Ubah Metode</a>`;
+          if (status.toLowerCase() === 'belum dibayar' || status.toLowerCase() === 'baru' || status.toLowerCase() === 'unpaid') {
+              actionButtonsHtml = `<a href="#" onclick="repeatOrder('${order.id}', event)" class="order-again-btn">Ubah Metode</a>`;
+          }
+
+          // [BARU] Hanya tampilkan tombol hapus jika status pesanan sudah "Selesai"
+          let deleteButtonHtml = '';
+          if (status.toLowerCase() === 'selesai') {
+            deleteButtonHtml = `<button class="delete-btn" onclick="deleteHistoryItem('${order.id}', event)" title="Hapus Riwayat">🗑️</button>`;
           }
 
           return `
-            <div class="history-card" onclick="window.location.href='riwayat-detail.html?id=${order.id}'">
+            <div class="history-card" onclick="viewOrderDetail('${order.id}')">
               <div class="history-card-header">
                 <div class="status-badge ${statusClass}">${status}</div>
                 <span style="font-size: 20px; color: var(--muted);">›</span>
@@ -273,7 +381,10 @@
                   <span class="label">${orderDate}</span>
                   <span class="value" style="color: var(--muted);">${orderTime}</span>
                 </div>
-                ${actionButtonsHtml}
+                <div class="footer-actions">
+                  ${actionButtonsHtml}
+                  ${deleteButtonHtml}
+                </div>
               </div>
             </div>
           `;
@@ -300,6 +411,15 @@
             firebase.initializeApp(firebaseConfig);
         }
         const database = firebase.database();
+
+        // [BARU] Listen perubahan status fitur pesan
+        database.ref('customer_app_settings/ordering_enabled').on('value', (snapshot) => {
+            const isEnabled = snapshot.val();
+            if (isEnabled === false) {
+                alert("Fitur Riwayat dinonaktifkan (Mode Katalog).");
+                window.location.href = 'index.html';
+            }
+        });
 
         function listenToOutlet(outletId) {
             const ordersRef = database.ref(`orders/${outletId}`).orderByChild('user/phone').equalTo(userInfo.phone);
@@ -360,6 +480,15 @@
               firebase.initializeApp(firebaseConfig);
           }
           const database = firebase.database();
+
+          // [BARU] Listen perubahan status fitur pesan (Fallback)
+          database.ref('customer_app_settings/ordering_enabled').on('value', (snapshot) => {
+              const isEnabled = snapshot.val();
+              if (isEnabled === false) {
+                  alert("Fitur Riwayat dinonaktifkan (Mode Katalog).");
+                  window.location.href = 'index.html';
+              }
+          });
 
           // Pasang listener ke setiap order berdasarkan outlet dan id yang tersimpan
           history.forEach((localOrder) => {

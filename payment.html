@@ -136,8 +136,9 @@
         let userInfo = {};
 
         function parsePrice(priceString) {
-            if (!priceString) return 0;
-            return parseFloat(priceString.replace(/[^0-9]/g, ''));
+            if (priceString === undefined || priceString === null) return 0;
+            if (typeof priceString === 'number') return priceString;
+            return parseFloat(String(priceString).replace(/[^0-9]/g, ''));
         }
 
         function formatPrice(price) {
@@ -164,32 +165,66 @@
         const database = firebase.database();
 
         // [DIUBAH] Pindahkan orderId ke scope yang lebih tinggi agar bisa diakses bersama
-        let sharedOrderId = null;
+        // [DIUBAH] Ambil ID dari URL jika ada (mode edit), jika tidak, buat baru.
+        const urlParams = new URLSearchParams(window.location.search);
+        const editOrderId = urlParams.get('editOrderId');
+        let sharedOrderId = editOrderId || null;
 
         function saveOrderAndRedirect() {
-            // 1. Ambil riwayat yang ada atau buat array baru
             let history = JSON.parse(localStorage.getItem('rbm_order_history') || '[]');
 
             // [DIUBAH] Ambil info outlet dari localStorage
-            const outletInfo = JSON.parse(localStorage.getItem('rbm_outlet_info') || '{}');
+            let outletInfo = JSON.parse(localStorage.getItem('rbm_outlet_info') || '{}');
 
             // 2. Buat objek pesanan baru
             // [DIUBAH] Gunakan sharedOrderId yang sudah dibuat sebelumnya
-            const newOrder = {
+            const orderData = {
                 id: sharedOrderId,
-                // [DIUBAH] Pindahkan 'method' ke dalam objek 'payment' saat menyimpan
                 date: new Date().toISOString(),
                 items: cart,
-                // [DIUBAH] Samakan status awal dengan yang dikirim ke Firebase
                 status: 'Baru',
                 details: orderDetails,
                 outlet: outletInfo, // [BARU] Tambahkan info outlet
                 payment: paymentInfo,
                 user: userInfo
             };
+            
+            // [DIUBAH] Logika untuk edit atau tambah baru
+            if (editOrderId) {
+                // Mode Edit: Cari dan perbarui pesanan yang ada
+                const orderIndex = history.findIndex(o => o.id === editOrderId);
+                if (orderIndex > -1) {
+                    // Gabungkan data lama dengan data baru (terutama metode pembayaran)
+                    history[orderIndex] = { ...history[orderIndex], ...orderData, payment: paymentInfo };
+                } else {
+                    // Jika tidak ditemukan di riwayat (kasus jarang), tambahkan sebagai baru
+                    history.unshift(orderData);
+                }
+            } else {
+                // Mode Baru: Tambahkan pesanan baru ke awal riwayat
+                history.unshift(orderData);
+            }
 
-            // 3. Tambahkan pesanan baru ke awal riwayat
-            history.unshift(newOrder);
+            // [BARU] Tandai voucher pribadi sebagai terpakai jika ada
+            if (paymentInfo.usedPromo && paymentInfo.usedPromo.source === 'personal') {
+                const userPhone = userInfo.phone;
+                if (userPhone) {
+                    const storageKey = `rbm_unclaimed_rewards_${userPhone}`;
+                    let claimedItems = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                    
+                    // Cari item berdasarkan ID dan ubah statusnya
+                    const promoId = paymentInfo.usedPromo.id;
+                    claimedItems = claimedItems.map(item => {
+                        // Pastikan membandingkan ID dengan tipe yang sama (string/number)
+                        if (String(item.id) === String(promoId)) {
+                            return { ...item, status: 'used', usedDate: new Date().toISOString() };
+                        }
+                        return item;
+                    });
+                    
+                    localStorage.setItem(storageKey, JSON.stringify(claimedItems));
+                }
+            }
 
             // 4. Simpan kembali ke localStorage
             localStorage.setItem('rbm_order_history', JSON.stringify(history));
@@ -197,17 +232,20 @@
             // 5. Hapus data keranjang dan info pembayaran
             localStorage.removeItem('rbm_cart');
             localStorage.removeItem('rbm_payment_info');
+            localStorage.removeItem('rbm_outlet_info'); // [BARU] Hapus juga info outlet
 
             window.location.href = 'riwayat.html';
         }
 
         // [BARU] Fungsi untuk mengirim pesanan ke Firebase
         function sendOrderToFirebase() {
-            const outletInfo = JSON.parse(localStorage.getItem('rbm_outlet_info') || '{}');
-            const outletId = outletInfo.id || 'default'; // Gunakan 'default' jika outlet tidak terdeteksi
+            let outletInfo = JSON.parse(localStorage.getItem('rbm_outlet_info') || '{}');
+            const outletId = outletInfo.id;
 
-            // [DIUBAH] Buat ID unik sekali saja dan simpan di variabel bersama
-            sharedOrderId = `RBM-${Date.now()}`;
+            // [DIUBAH] Hanya buat ID baru jika tidak dalam mode edit
+            if (!sharedOrderId) {
+                sharedOrderId = `RBM-${Date.now()}`;
+            }
 
             const newOrder = {
                 id: sharedOrderId,
@@ -220,8 +258,14 @@
                 user: userInfo
             };
 
-            // Kirim ke Firebase di bawah path /orders/{id_outlet}/{id_pesanan}
-            database.ref(`orders/${outletId}/${sharedOrderId}`).set(newOrder);
+            // [DIUBAH] Gunakan update() untuk mode edit, dan set() untuk mode baru
+            const orderRef = database.ref(`orders/${outletId}/${sharedOrderId}`);
+            if (editOrderId) {
+                // Hanya perbarui metode pembayaran dan status
+                orderRef.update({ payment: paymentInfo, status: 'Baru' });
+            } else {
+                orderRef.set(newOrder);
+            }
         }
 
         function sendOrderToWhatsApp() {
@@ -317,7 +361,11 @@
             paymentInfo = { ...paymentInfo, method: 'QRIS' }; // [DIUBAH] Pastikan metode pembayaran tersimpan dengan membuat objek baru
             const whatsappUrl = sendOrderToWhatsApp();
             
-            sendOrderToFirebase(); // [BARU] Kirim pesanan ke Firebase
+            try {
+                sendOrderToFirebase(); // [BARU] Kirim pesanan ke Firebase
+            } catch (e) {
+                console.error("Gagal kirim ke firebase:", e);
+            }
             container.innerHTML = `
                 <div id="qris-display">
                     <h3>Pembayaran QRIS</h3>
@@ -352,7 +400,11 @@
             });
             paymentInfo.method = 'Bayar di Kasir'; // [DIUBAH] Simpan metode pembayaran SEBELUM memanggil fungsi lain
             
-            sendOrderToFirebase(); // [BARU] Kirim pesanan ke Firebase
+            try {
+                sendOrderToFirebase(); // [BARU] Kirim pesanan ke Firebase
+            } catch (e) {
+                console.error("Gagal kirim ke firebase:", e);
+            }
 
             container.innerHTML = `
                 <div id="cashier-display">
