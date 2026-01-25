@@ -521,9 +521,17 @@ body {
 
 .main-menu {
   flex-grow: 1;
-  overflow: hidden; /* [BARU] Sembunyikan teks yang meluber saat minimize */
+  overflow-y: auto; /* [DIUBAH] Agar bisa scroll vertikal jika menu panjang */
+  overflow-x: hidden;
   margin-top: 10px;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #d1d5db transparent;
 }
+
+/* Custom Scrollbar untuk Chrome/Edge/Safari */
+.main-menu::-webkit-scrollbar { width: 4px; }
+.main-menu::-webkit-scrollbar-track { background: transparent; }
+.main-menu::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 4px; }
 
 .menu-header {
   font-size: 11px;
@@ -609,7 +617,8 @@ body {
 
 /* Pastikan label bisa terlihat keluar dari sidebar */
 .sidebar-collapsed .main-menu {
-  overflow: visible;
+  overflow-y: auto; /* [DIUBAH] Tetap bisa scroll saat collapsed */
+  overflow-x: hidden;
 }
 
 .sidebar-collapsed .menu-header {

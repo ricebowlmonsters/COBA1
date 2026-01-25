@@ -672,6 +672,9 @@
         const val = snap.val() || {};
         // [DIUBAH] Filter hanya pesanan yang sudah dibayar/diproses (Revenue)
         const validStatuses = ['Sudah Dibayar', 'Diproses', 'Siap Diambil', 'Selesai'];
+        
+        let orders = Object.values(val).filter(o => validStatuses.includes(o.status));
+
         // [BARU] Filter berdasarkan Kasir jika dipilih
         if (selectedCashier !== 'all') {
             orders = orders.filter(o => (o.cashier || '').toLowerCase() === selectedCashier.toLowerCase());
