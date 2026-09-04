@@ -26,6 +26,30 @@
       <h1 class="page-title">Pengaturan Halaman Akun</h1>
     </header>
     <main class="content">
+      <!-- Menu Navigasi Halaman (Top) -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px;">
+        <a href="customer-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">📱</span>
+            <span style="font-size: 11px; font-weight: 600;">Pengaturan Web</span>
+        </a>
+        <a href="customer-account-settings.html" style="background: #eef2ff; border-color: #4C2A85; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #4C2A85; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #4C2A85; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">⚙️</span>
+            <span style="font-size: 11px; font-weight: 600;">Halaman Akun</span>
+        </a>
+        <a href="ai-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">🤖</span>
+            <span style="font-size: 11px; font-weight: 600;">AI Chatbot</span>
+        </a>
+        <a href="global-chat-manager.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">💬</span>
+            <span style="font-size: 11px; font-weight: 600;">Community Chat</span>
+        </a>
+        <a href="storage-viewer.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">💾</span>
+            <span style="font-size: 11px; font-weight: 600;">Data & Storage</span>
+        </a>
+      </div>
+
       <section class="card">
         <h3 class="card-title">Konten Halaman Akun</h3>
         <p class="card-subtitle">Atur informasi dan menu yang tampil di halaman Akun pelanggan.</p>
@@ -125,26 +149,31 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
   <script src="custom-ui.js"></script>
   <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyDWQG53tP2zKILTwPSJQpiVzFNyvYLxLqw",
-        authDomain: "ricebowlmonst.firebaseapp.com",
-        databaseURL: "https://ricebowlmonst-default-rtdb.firebaseio.com",
-        projectId: "ricebowlmonst",
-        storageBucket: "ricebowlmonst.firebasestorage.app",
-        messagingSenderId: "723669558962",
-        appId: "1:723669558962:web:c17a1a4683a86cc5a88bab",
-        measurementId: "G-1G3JF6ZFRP"
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    function getActiveConfig() {
+        try {
+            const storedConns = localStorage.getItem('rbm_db_connections');
+            const activeIdx = parseInt(localStorage.getItem('rbm_active_connection_index') || '0');
+            if (storedConns) {
+                const conns = JSON.parse(storedConns);
+                if (conns.length > 0) return conns[activeIdx >= 0 && activeIdx < conns.length ? activeIdx : 0].config;
+            }
+        } catch(e) { console.error("Config Error", e); }
+        return null;
+    }
+
+    const config = getActiveConfig();
+    if (config && !firebase.apps.length) firebase.initializeApp(config);
+    else if (!config) { alert("Database belum disetting!"); window.location.href = "storage-viewer.html"; }
+
+    const db = firebase.apps.length ? firebase.database() : { ref: () => ({ on: () => {}, once: () => Promise.resolve({val:()=>null}), update: () => Promise.reject("No DB") }) };
 
     // [BARU] Proteksi Halaman (Hanya akun Burhan)
     const currentUser = JSON.parse(localStorage.getItem('rbm_user') || '{}');
-    if (currentUser.username !== 'Burhan') {
-        alert('Akses Ditolak. Halaman ini hanya dapat diakses oleh akun Developer (Burhan).');
-        window.location.href = 'index.html';
-        throw new Error('Access Denied'); // Hentikan eksekusi script
-    }
+    // if (currentUser.username !== 'Burhan') {
+    //     alert('Akses Ditolak. Halaman ini hanya dapat diakses oleh akun Developer (Burhan).');
+    //     window.location.href = 'index.html';
+    //     throw new Error('Access Denied'); // Hentikan eksekusi script
+    // }
 
     const logoFile = document.getElementById('acc-logo-file');
     const logoBase64 = document.getElementById('acc-logo-base64');

@@ -543,6 +543,18 @@ body {
   margin-bottom: 12px;
 }
 
+.menu-category {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 12px 16px 4px;
+  margin-top: 8px;
+  list-style: none;
+}
+.menu-category:first-of-type { margin-top: 0; }
+
 .main-menu ul {
   list-style: none;
   padding: 0;
@@ -625,6 +637,10 @@ body {
   display: none; /* Sembunyikan judul 'Menu Utama' */
 }
 
+.sidebar-collapsed .menu-category {
+  display: none;
+}
+
 /* [BARU] Pastikan footer tetap tampil (ikon logout) saat dilipat */
 .sidebar-collapsed .sidebar-footer {
   display: block;
@@ -643,4 +659,54 @@ body.in-iframe .content {
 
 body.in-iframe .app-container {
   min-height: auto !important;
+}
+
+/* [BARU] Style Pop-up Minimalis (Konsisten dengan Customer App) */
+.popup-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.6); display: flex;
+  justify-content: center; align-items: center; z-index: 2001;
+  opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.popup-overlay.show { opacity: 1; visibility: visible; }
+
+.popup-box {
+  background: white; padding: 24px 20px; border-radius: 28px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); width: 80%;
+  max-width: 300px; max-height: 80vh; overflow-y: auto;
+  transform: scale(0.9); transition: transform 0.2s ease;
+}
+.popup-overlay.show .popup-box { transform: scale(1); }
+
+.location-option {
+  padding: 14px 16px; border-radius: 16px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.2s; background: #f9fafb;
+  display: flex; align-items: center; gap: 14px; border: 1px solid transparent;
+}
+.location-option:hover { background: #f3f4f6; transform: scale(1.01); }
+.location-option .icon { font-size: 22px; line-height: 1; filter: grayscale(0.2); }
+.location-option .arrow { color: #d1d5db; font-size: 18px; font-weight: 300; margin-left: auto; }
+
+/* [BARU] Animated Loader untuk AI Face ID */
+.rbm-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: rbm-spin 0.75s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@keyframes rbm-spin {
+  to { transform: rotate(360deg); }
+}
+.pulse-text {
+  animation: rbm-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  vertical-align: middle;
+}
+@keyframes rbm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }

@@ -35,13 +35,47 @@
         <a href="customer-settings.html" class="btn btn-secondary">Kembali</a>
     </div>
 
+    <!-- Menu Navigasi Halaman (Top) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px;">
+        <a href="customer-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">📱</span>
+            <span style="font-size: 11px; font-weight: 600;">Pengaturan Web</span>
+        </a>
+        <a href="customer-account-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">⚙️</span>
+            <span style="font-size: 11px; font-weight: 600;">Halaman Akun</span>
+        </a>
+        <a href="ai-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">🤖</span>
+            <span style="font-size: 11px; font-weight: 600;">AI Chatbot</span>
+        </a>
+        <a href="global-chat-manager.html" style="background: #eef2ff; border-color: #4C2A85; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #4C2A85; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #4C2A85; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">💬</span>
+            <span style="font-size: 11px; font-weight: 600;">Community Chat</span>
+        </a>
+        <a href="storage-viewer.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">💾</span>
+            <span style="font-size: 11px; font-weight: 600;">Data & Storage</span>
+        </a>
+    </div>
+
     <!-- [BARU] Form Kirim Pengumuman -->
-    <div class="card" style="margin-bottom: 20px; border-left: 5px solid #f59e0b;">
-        <h3 style="margin-top: 0; color: #d97706;">📢 Kirim Pengumuman Admin</h3>
-        <div style="display: flex; gap: 10px;">
-            <input type="text" id="announcementInput" style="flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit;" placeholder="Tulis pesan pengumuman untuk semua user...">
-            <button onclick="sendAnnouncement()" class="btn" style="background-color: #f59e0b; color: white;">Kirim</button>
+    <div id="inputCard" class="card" style="margin-bottom: 20px; border-left: 5px solid #f59e0b;">
+        <h3 style="margin-top: 0; color: #4C2A85;">💬 Kirim Pesan</h3>
+        <div id="replyIndicator" style="display:none; background:#fffbeb; padding:8px; border-left:3px solid #d97706; margin-bottom:10px; border-radius:4px; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:#b45309;">Membalas: <b id="replyToSender">Name</b></span>
+                <button onclick="cancelReply()" style="border:none; background:none; cursor:pointer; color:#ef4444; font-weight:bold;">✕ Batal</button>
+            </div>
+            <div id="replyToText" style="color:#6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top:4px;">Message text...</div>
         </div>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="messageInput" style="flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit;" placeholder="Tulis pesan untuk semua user...">
+            <button onclick="sendMessage()" class="btn" style="background-color: #4C2A85; color: white;">Kirim</button>
+        </div>
+    </div>
+    <div id="loginWarning" class="card" style="display:none; text-align:center; color:#d97706; border-left: 5px solid #f59e0b; margin-bottom: 20px;">
+        <p style="margin:0;">🔒 Anda harus <b>Login</b> untuk mengirim pesan/pengumuman.</p>
     </div>
 
     <div class="card">
@@ -74,9 +108,30 @@
     const db = firebase.database();
     const chatRef = db.ref('global_chat');
 
+    let currentReply = null;
+    let allChatMessages = {}; // [BARU] Simpan semua pesan untuk referensi reply
+    let appName = ''; // [DIUBAH] Hapus default, inisialisasi kosong
+
+    // [BARU] Ambil nama aplikasi dari pengaturan Firebase
+    db.ref('customer_app_settings/account_page/title').on('value', snapshot => {
+        appName = snapshot.val() || ''; // Ambil dari Firebase, jika kosong ya kosong
+        console.log('Nama aplikasi diatur ke:', appName);
+    });
+
+    // Cek Status Login
+    const user = JSON.parse(localStorage.getItem('rbm_user'));
+    
+    if (!user) {
+        // Jika tidak login: Sembunyikan form input & tombol hapus semua
+        document.getElementById('inputCard').style.display = 'none';
+        document.getElementById('loginWarning').style.display = 'block';
+        document.querySelector('button[onclick="deleteAllChat()"]').style.display = 'none';
+    }
+
     // Load Data (Ambil 100 pesan terakhir)
     chatRef.limitToLast(100).on('value', (snapshot) => {
         const data = snapshot.val();
+        allChatMessages = data || {}; // [BARU] Update data global
         const list = document.getElementById('chatList');
         list.innerHTML = '';
 
@@ -97,11 +152,20 @@
 
                 el.innerHTML = `
                     <div class="chat-content">
+                        ${msg.replyTo ? `
+                        <div style="background:#f3f4f6; border-left:3px solid #ccc; padding:4px 8px; margin-bottom:6px; font-size:12px; color:#666; border-radius:4px;">
+                            <strong>${msg.replyTo.sender}</strong>: ${msg.replyTo.text}
+                        </div>` : ''}
                         <div class="chat-sender">${msg.isAnnouncement ? '📢 ' : ''}${msg.sender || 'Guest'} <span style="font-weight:400; color:#6b7280; font-size:12px;">(${msg.phone || '-'})</span></div>
                         <div class="chat-text" style="${msg.isAnnouncement ? 'font-weight:600; color:#b45309;' : ''}">${msg.text}</div>
                         <div class="chat-meta"></div>
+                        ${msg.isPinned ? '<div style="font-size:10px; color:#d97706; margin-top:4px; font-weight:bold;">📌 Tersemat</div>' : ''}
                     </div>
-                    <button onclick="deleteChat('${msg.key}')" class="btn btn-danger">Hapus</button>
+                    <div style="display:flex; flex-direction:column; gap:4px; margin-left:8px;">
+                        ${user ? `<button onclick="replyChat('${msg.key}')" class="btn" style="background-color:#3b82f6; color:white; padding:4px 8px; font-size:11px;">Balas</button>` : ''}
+                        ${user ? `<button onclick="togglePin('${msg.key}', ${msg.isPinned || false})" class="btn" style="background-color:${msg.isPinned ? '#4b5563' : '#f59e0b'}; color:white; padding:4px 8px; font-size:11px;">${msg.isPinned ? 'Unpin' : 'Pin'}</button>` : ''}
+                        ${user ? `<button onclick="deleteChat('${msg.key}')" class="btn btn-danger" style="padding:4px 8px; font-size:11px;">Hapus</button>` : ''}
+                    </div>
                 `;
                 list.appendChild(el);
             });
@@ -110,24 +174,54 @@
         }
     });
 
-    // [BARU] Fungsi Kirim Pengumuman
-    function sendAnnouncement() {
-        const input = document.getElementById('announcementInput');
+    // [DIUBAH] Fungsi Kirim Pesan (sebelumnya sendAnnouncement)
+    function sendMessage() {
+        const user = JSON.parse(localStorage.getItem('rbm_user'));
+        if (!user) return alert('Akses ditolak. Harap login terlebih dahulu.');
+
+        const input = document.getElementById('messageInput');
         const text = input.value.trim();
-        if (!text) return alert('Pesan pengumuman tidak boleh kosong.');
+        if (!text) return alert('Pesan tidak boleh kosong.');
 
         const messageData = {
             text: text,
-            sender: 'Admin',
-            phone: 'admin',
-            isAnnouncement: true, // Penanda khusus
+            sender: appName, // [DIUBAH] Menggunakan nama aplikasi dari pengaturan
+            phone: 'admin', // Gunakan 'admin' untuk menandai pesan dari panel ini
+            isAnnouncement: true, // Tandai sebagai pengumuman agar tampil beda
+            replyTo: currentReply, // Sertakan data reply jika ada
             timestamp: firebase.database.ServerValue.TIMESTAMP
         };
 
         chatRef.push(messageData).then(() => {
             input.value = '';
+            cancelReply(); // Reset reply setelah kirim
             // alert('Pengumuman berhasil dikirim!');
         });
+    }
+
+    function replyChat(key) {
+        const msg = allChatMessages[key];
+        if (!msg) return;
+        
+        const sender = msg.sender || 'Guest';
+        const text = msg.text || '';
+        
+        currentReply = { key, sender, text };
+        document.getElementById('replyToSender').textContent = sender;
+        document.getElementById('replyToText').textContent = text;
+        document.getElementById('replyIndicator').style.display = 'block';
+        document.getElementById('messageInput').focus();
+        document.getElementById('messageInput').placeholder = `Balas pesan ${sender}...`;
+    }
+
+    function cancelReply() {
+        currentReply = null;
+        document.getElementById('replyIndicator').style.display = 'none';
+        document.getElementById('messageInput').placeholder = "Tulis pesan untuk semua user...";
+    }
+
+    function togglePin(key, currentStatus) {
+        chatRef.child(key).update({ isPinned: !currentStatus });
     }
 
     function deleteChat(key) {

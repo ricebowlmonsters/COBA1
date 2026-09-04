@@ -67,12 +67,49 @@
       <h1 class="page-title">Pengaturan Web Customer</h1>
     </header>
     <main class="content">
+      <!-- Menu Navigasi Halaman (Top) -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px;">
+        <a href="customer-settings.html" style="background: #eef2ff; border-color: #4C2A85; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #4C2A85; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #4C2A85; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">📱</span>
+            <span style="font-size: 11px; font-weight: 600;">Pengaturan Web</span>
+        </a>
+        <a href="customer-account-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">⚙️</span>
+            <span style="font-size: 11px; font-weight: 600;">Halaman Akun</span>
+        </a>
+        <a href="ai-settings.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">🤖</span>
+            <span style="font-size: 11px; font-weight: 600;">AI Chatbot</span>
+        </a>
+        <a href="global-chat-manager.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">💬</span>
+            <span style="font-size: 11px; font-weight: 600;">Community Chat</span>
+        </a>
+        <a href="storage-viewer.html" style="background: white; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: #374151; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s;">
+            <span style="font-size: 24px;">💾</span>
+            <span style="font-size: 11px; font-weight: 600;">Data & Storage</span>
+        </a>
+      </div>
+
       <section class="card">
         <h3 class="card-title">Tampilan & Konten</h3>
         <p class="card-subtitle" style="margin-bottom: 16px; font-size: 12px;">Atur tampilan dan konten untuk aplikasi pelanggan (Logo, Promo, dll).</p>
 
+        <!-- Navigasi Cepat Bagian -->
+        <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; -webkit-overflow-scrolling: touch;">
+            <a href="#section-logo" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Logo</a>
+            <a href="#section-theme" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Tema</a>
+            <a href="#section-icons" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Ikon</a>
+            <a href="#section-promo" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Pop-up</a>
+            <a href="#section-banners" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Banner</a>
+            <a href="#section-offers" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Offers</a>
+            <a href="#section-outlets" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Outlet</a>
+            <a href="#section-features" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Fitur</a>
+            <a href="#section-info" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">Info</a>
+        </div>
+
         <!-- Logo Setting -->
-        <div class="form-group">
+        <div class="form-group" id="section-logo" style="scroll-margin-top: 100px;">
           <label class="form-label" for="cust-logo-file">Logo Toko (Header)</label>
           <div style="display: flex; gap: 10px; align-items: flex-start;">
             <div style="flex: 1;">
@@ -87,8 +124,51 @@
           </div>
         </div>
 
+        <!-- [BARU] Theme Color Setting -->
+        <div class="form-group" id="section-theme" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
+            <label class="form-label">Warna Tema Aplikasi</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="color" id="cust-theme-color" value="#4C2A85" style="width: 50px; height: 40px; border: 1px solid #e5e7eb; padding: 2px; border-radius: 6px; cursor: pointer;">
+                <input type="text" id="cust-theme-color-text" class="form-input" value="#4C2A85" placeholder="#4C2A85" style="width: 100px; text-transform: uppercase;">
+                <div style="flex: 1; font-size: 11px; color: #6b7280;">Warna dominan untuk header, tombol, dan aksen.</div>
+            </div>
+            
+            <!-- [BARU] Color Presets -->
+            <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+                <span style="font-size: 11px; color: #6b7280;">Preset:</span>
+                <button type="button" class="btn-preset-color" data-color="#4C2A85" style="width: 24px; height: 24px; background: #4C2A85; border: 1px solid #e5e7eb; border-radius: 4px; cursor: pointer;" title="Default (Ungu)"></button>
+                <button type="button" class="btn-preset-color" data-color="#DC2626" style="width: 24px; height: 24px; background: #DC2626; border: 1px solid #e5e7eb; border-radius: 4px; cursor: pointer;" title="Merah"></button>
+                <button type="button" class="btn-preset-color" data-color="#059669" style="width: 24px; height: 24px; background: #059669; border: 1px solid #e5e7eb; border-radius: 4px; cursor: pointer;" title="Hijau"></button>
+                <button type="button" class="btn-preset-color" data-color="#2563EB" style="width: 24px; height: 24px; background: #2563EB; border: 1px solid #e5e7eb; border-radius: 4px; cursor: pointer;" title="Biru"></button>
+                <button type="button" class="btn-preset-color" data-color="#D97706" style="width: 24px; height: 24px; background: #D97706; border: 1px solid #e5e7eb; border-radius: 4px; cursor: pointer;" title="Oranye"></button>
+            </div>
+            
+            <!-- [BARU] Live Preview Container -->
+            <div id="theme-preview-container" style="margin-top: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;">
+                <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: #374151;">Preview Tampilan:</div>
+                <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                    <!-- Mock Header (Mobile) -->
+                    <div style="width: 100px; height: 60px; background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; display: flex; flex-direction: column;">
+                        <div id="preview-header" style="height: 12px; background: #4C2A85; width: 100%;"></div>
+                        <div style="flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 4px;">
+                            <div style="height: 4px; width: 70%; background: #f3f4f6; border-radius: 2px;"></div>
+                            <div style="height: 4px; width: 40%; background: #f3f4f6; border-radius: 2px;"></div>
+                            <div id="preview-btn-small" style="margin-top: auto; height: 10px; width: 100%; background: #4C2A85; border-radius: 2px;"></div>
+                        </div>
+                    </div>
+                    <!-- Mock Button -->
+                    <button id="preview-btn" style="background: #4C2A85; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: default;">Tombol Utama</button>
+                    <!-- Mock Icon -->
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <div id="preview-icon-bg" style="width: 32px; height: 32px; border-radius: 8px; background: #ffffff; color: #4C2A85; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid #4C2A85;">★</div>
+                        <span style="font-size: 11px; color: #6b7280;">Aksen</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- [BARU] Ikon & Logo Tambahan -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-icons" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Ikon & Logo Tambahan</div>
           
           <!-- Login Logo -->
@@ -124,7 +204,7 @@
         </div>
 
         <!-- Promo Popup Setting -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-promo" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Pop-up Promo (Saat Buka)</div>
           <div class="setting-item" style="padding: 0; border: none; margin-bottom: 12px;">
             <div>
@@ -152,7 +232,7 @@
         </div>
 
         <!-- Banner Slider Setting (New) -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-banners" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Banner Utama (Slider)</div>
           <p style="font-size: 11px; color: #6b7280; margin-bottom: 10px;">Upload hingga 3 gambar untuk banner geser di halaman utama. Format PNG disarankan. Rasio 2:1 (misal 800x400).</p>
           
@@ -197,14 +277,14 @@
         </div>
 
         <!-- Special Offers Setting (New) -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-offers" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Menu Spesial / Link Delivery</div>
           <p style="font-size: 11px; color: #6b7280; margin-bottom: 10px;">Upload 3 gambar untuk menu spesial atau link delivery (GoFood, Shopee, Grab).</p>
           
           <!-- Offer 1 -->
           <div style="margin-bottom: 12px; border: 1px solid #f3f4f6; padding: 10px; border-radius: 8px;">
-            <label style="font-size: 12px; font-weight: 600;" for="offer-1-link">Posisi 1 (Kiri)</label>
-            <input type="text" id="offer-1-link" class="form-input" placeholder="Link Tujuan (https://...)" style="margin-bottom: 8px; font-size: 12px;">
+            <label style="font-size: 12px; font-weight: 600;" for="offer-1-link">Posisi 1 (Kiri) - Default</label>
+            <input type="text" id="offer-1-link" class="form-input" placeholder="Link Default (Bisa di-override per outlet)" style="margin-bottom: 8px; font-size: 12px;">
             <div style="display: flex; gap: 10px; align-items: center;">
                 <input type="file" id="offer-1-file" class="form-input" accept="image/*" style="font-size: 11px;">
                 <input type="hidden" id="offer-1-base64">
@@ -217,8 +297,8 @@
 
           <!-- Offer 2 -->
           <div style="margin-bottom: 12px; border: 1px solid #f3f4f6; padding: 10px; border-radius: 8px;">
-            <label style="font-size: 12px; font-weight: 600;" for="offer-2-link">Posisi 2 (Tengah)</label>
-            <input type="text" id="offer-2-link" class="form-input" placeholder="Link Tujuan (https://...)" style="margin-bottom: 8px; font-size: 12px;">
+            <label style="font-size: 12px; font-weight: 600;" for="offer-2-link">Posisi 2 (Tengah) - Default</label>
+            <input type="text" id="offer-2-link" class="form-input" placeholder="Link Default (Bisa di-override per outlet)" style="margin-bottom: 8px; font-size: 12px;">
             <div style="display: flex; gap: 10px; align-items: center;">
                 <input type="file" id="offer-2-file" class="form-input" accept="image/*" style="font-size: 11px;">
                 <input type="hidden" id="offer-2-base64">
@@ -231,8 +311,8 @@
 
           <!-- Offer 3 -->
           <div style="margin-bottom: 12px; border: 1px solid #f3f4f6; padding: 10px; border-radius: 8px;">
-            <label style="font-size: 12px; font-weight: 600;" for="offer-3-link">Posisi 3 (Kanan)</label>
-            <input type="text" id="offer-3-link" class="form-input" placeholder="Link Tujuan (https://...)" style="margin-bottom: 8px; font-size: 12px;">
+            <label style="font-size: 12px; font-weight: 600;" for="offer-3-link">Posisi 3 (Kanan) - Default</label>
+            <input type="text" id="offer-3-link" class="form-input" placeholder="Link Default (Bisa di-override per outlet)" style="margin-bottom: 8px; font-size: 12px;">
             <div style="display: flex; gap: 10px; align-items: center;">
                 <input type="file" id="offer-3-file" class="form-input" accept="image/*" style="font-size: 11px;">
                 <input type="hidden" id="offer-3-base64">
@@ -245,7 +325,7 @@
         </div>
 
         <!-- Outlet Settings -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-outlets" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Manajemen Lokasi / Outlet</div>
           <p style="font-size: 11px; color: #6b7280; margin-bottom: 10px;">Atur daftar outlet yang muncul di aplikasi pelanggan.</p>
           
@@ -291,18 +371,39 @@
                 </div>
             </div>
             <div class="form-group">
-                <label style="font-size: 12px;" for="outlet-gofood">Link GoFood</label>
-                <input type="text" id="outlet-gofood" class="form-input">
+                <label style="font-size: 12px;" for="outlet-radius">Radius Absensi GPS (Meter)</label>
+                <input type="number" id="outlet-radius" class="form-input" placeholder="50" value="50" min="10" max="500">
+                <p style="font-size: 10px; color: #6b7280; margin-top: 2px;">Batas jarak (meter) dari titik lokasi outlet untuk validasi Absensi GPS. Setiap outlet bisa beda.</p>
             </div>
             <div class="form-group">
-                <label style="font-size: 12px;" for="outlet-shopeefood">Link ShopeeFood</label>
-                <input type="text" id="outlet-shopeefood" class="form-input">
+                <label style="font-size: 12px;" for="outlet-link-1">Link Posisi 1 (Khusus Outlet Ini)</label>
+                <input type="text" id="outlet-link-1" class="form-input" placeholder="Link untuk Gambar Kiri (Override)">
             </div>
             <div class="form-group">
-                <label style="font-size: 12px;" for="outlet-grabfood">Link GrabFood</label>
-                <input type="text" id="outlet-grabfood" class="form-input">
+                <label style="font-size: 12px;" for="outlet-link-2">Link Posisi 2 (Khusus Outlet Ini)</label>
+                <input type="text" id="outlet-link-2" class="form-input" placeholder="Link untuk Gambar Tengah (Override)">
+            </div>
+            <div class="form-group">
+                <label style="font-size: 12px;" for="outlet-link-3">Link Posisi 3 (Khusus Outlet Ini)</label>
+                <input type="text" id="outlet-link-3" class="form-input" placeholder="Link untuk Gambar Kanan (Override)">
+            </div>
+
+            <div class="form-group" style="background: #fff; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-top: 10px;">
+                <label style="font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 0;">
+                    <input type="checkbox" id="outlet-ordering-enabled" checked style="width: 16px; height: 16px;">
+                    Aktifkan Fitur Pesan (Checkout)
+                </label>
+                <p style="font-size: 10px; color: #6b7280; margin: 4px 0 0 24px;">Jika dimatikan, outlet ini akan menjadi Mode Katalog (hanya lihat menu).</p>
             </div>
             
+            <div class="form-group" style="background: #fff; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-top: 10px;">
+                <label style="font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 0;">
+                    <input type="checkbox" id="outlet-is-active" checked style="width: 16px; height: 16px;">
+                    Tampilkan Outlet ke Pelanggan
+                </label>
+                <p style="font-size: 10px; color: #6b7280; margin: 4px 0 0 24px;">Jika dimatikan, outlet ini tidak akan muncul di daftar lokasi pelanggan.</p>
+            </div>
+
             <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Gambar Outlet (Max 3)</div>
             <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
                 <input type="file" id="outlet-img1-file" class="form-input" accept="image/*" style="font-size: 11px;">
@@ -331,22 +432,56 @@
         </div>
 
         <!-- [BARU] Konfigurasi Fitur -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-features" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Konfigurasi Fitur</div>
+          
           <div class="setting-item" style="padding: 0; border: none; margin-bottom: 12px;">
             <div>
-              <strong>Aktifkan Fitur Pesan</strong>
-              <p style="font-size: 12px; color: #6b7280;">Jika dinonaktifkan, pelanggan hanya bisa melihat menu (Mode Katalog).</p>
+              <strong>Aktifkan AI Chat</strong>
+              <p style="font-size: 12px; color: #6b7280;">Tampilkan tombol asisten AI di aplikasi pelanggan.</p>
             </div>
             <label class="toggle-switch">
-              <input type="checkbox" id="cust-ordering-enabled">
+              <input type="checkbox" id="cust-enable-ai-chat">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" style="padding: 0; border: none; margin-bottom: 12px;">
+            <div>
+              <strong>Aktifkan Game</strong>
+              <p style="font-size: 12px; color: #6b7280;">Tampilkan tombol game di aplikasi pelanggan.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="cust-enable-game">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" style="padding: 0; border: none; margin-bottom: 12px;">
+            <div>
+              <strong>Aktifkan Fitur Reservasi</strong>
+              <p style="font-size: 12px; color: #6b7280;">Tampilkan tombol reservasi di aplikasi pelanggan.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="cust-enable-reservation">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" style="padding: 0; border: none; margin-bottom: 12px;">
+            <div>
+              <strong>Aktifkan Global Chat</strong>
+              <p style="font-size: 12px; color: #6b7280;">Tampilkan tombol chat komunitas di aplikasi pelanggan.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="cust-enable-global-chat">
               <span class="slider"></span>
             </label>
           </div>
         </div>
 
         <!-- Other Settings -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div class="form-group" id="section-info" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px; scroll-margin-top: 100px;">
           <div class="form-label">Informasi Tambahan</div>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <input type="text" id="cust-store-name" class="form-input" placeholder="Nama Toko (Muncul di Title)">
@@ -354,30 +489,6 @@
             <input type="text" id="cust-script-url" class="form-input" placeholder="URL Google Apps Script (API)">
             <input type="text" id="cust-running-text" class="form-input" placeholder="Teks Berjalan (Running Text) - Kosongkan jika tidak ingin ada">
           </div>
-        </div>
-
-        <!-- [BARU] Link ke Pengaturan Halaman Akun -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
-          <div class="form-label">Halaman Akun</div>
-          <a href="customer-account-settings.html" class="btn btn-secondary" style="display: block; text-align: center; text-decoration: none;">⚙️ Atur Halaman Akun</a>
-        </div>
-
-        <!-- [BARU] Link ke Pengaturan AI Chatbot -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
-          <div class="form-label">AI Chatbot Assistant</div>
-          <a href="ai-settings.html" class="btn btn-secondary" style="display: block; text-align: center; text-decoration: none;">🤖 Atur Respon AI</a>
-        </div>
-
-        <!-- [BARU] Link ke Pengaturan Global Chat -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
-          <div class="form-label">Community Chat</div>
-          <a href="global-chat-manager.html" class="btn btn-secondary" style="display: block; text-align: center; text-decoration: none;">💬 Kelola Chat Komunitas</a>
-        </div>
-
-        <!-- [BARU] Link ke Data & Penyimpanan -->
-        <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
-          <div class="form-label">Data & Penyimpanan</div>
-          <a href="storage-viewer.html" class="btn btn-secondary" style="display: block; text-align: center; text-decoration: none;">💾 Kelola Penyimpanan Data</a>
         </div>
 
         <div style="margin-top: 16px; text-align: right;">
@@ -390,32 +501,97 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
   <script src="custom-ui.js"></script>
+  <script src="firebase-storage.js"></script>
   <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyDWQG53tP2zKILTwPSJQpiVzFNyvYLxLqw",
-        authDomain: "ricebowlmonst.firebaseapp.com",
-        databaseURL: "https://ricebowlmonst-default-rtdb.firebaseio.com",
-        projectId: "ricebowlmonst",
-        storageBucket: "ricebowlmonst.firebasestorage.app",
-        messagingSenderId: "723669558962",
-        appId: "1:723669558962:web:c17a1a4683a86cc5a88bab",
-        measurementId: "G-1G3JF6ZFRP"
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    function getActiveConfig() {
+        try {
+            const storedConns = localStorage.getItem('rbm_db_connections');
+            const activeIdx = parseInt(localStorage.getItem('rbm_active_connection_index') || '0');
+            if (storedConns) {
+                const conns = JSON.parse(storedConns);
+                if (conns.length > 0) return conns[activeIdx >= 0 && activeIdx < conns.length ? activeIdx : 0].config;
+            }
+        } catch(e) { console.error("Config Error", e); }
+        return null;
+    }
+
+    const config = getActiveConfig();
+    let db = null;
+
+    if (config) {
+        if (config.type === 'local') {
+            db = new LocalDB(config.dbName);
+        } else if (config.type === 'server') {
+            db = new ServerDB(config.apiUrl);
+        } else {
+            if (!firebase.apps.length) firebase.initializeApp(config);
+            db = firebase.database();
+        }
+    } else {
+        alert("Database belum disetting!"); window.location.href = "storage-viewer.html";
+    }
+    
+    // Fallback
+    if (!db) db = { ref: () => ({ on: () => {}, once: () => Promise.resolve({val:()=>null}), update: () => Promise.reject("No DB") }) };
 
     document.addEventListener('DOMContentLoaded', () => {
       // [BARU] Proteksi Halaman (Hanya akun Burhan)
       const currentUser = JSON.parse(localStorage.getItem('rbm_user') || '{}');
-      if (currentUser.username !== 'Burhan') {
-          alert('Akses Ditolak. Halaman ini hanya dapat diakses oleh akun Developer (Burhan).');
-          window.location.href = 'index.html';
-          return;
-      }
+      // if (currentUser.username !== 'Burhan') {
+      //     alert('Akses Ditolak. Halaman ini hanya dapat diakses oleh akun Developer (Burhan).');
+      //     window.location.href = 'index.html';
+      //     return;
+      // }
 
       const custLogoFile = document.getElementById('cust-logo-file');
       const custLogoBase64 = document.getElementById('cust-logo-base64');
       const custLogoPreview = document.getElementById('cust-logo-preview');
+      
+      // [BARU] Theme Color Elements
+      const custThemeColor = document.getElementById('cust-theme-color');
+      const custThemeColorText = document.getElementById('cust-theme-color-text');
+
+      // [BARU] Preview Elements
+      const previewHeader = document.getElementById('preview-header');
+      const previewBtn = document.getElementById('preview-btn');
+      const previewBtnSmall = document.getElementById('preview-btn-small');
+      const previewIconBg = document.getElementById('preview-icon-bg');
+
+      function updateThemePreview(color) {
+          if(previewHeader) previewHeader.style.backgroundColor = color;
+          if(previewBtn) previewBtn.style.backgroundColor = color;
+          if(previewBtnSmall) previewBtnSmall.style.backgroundColor = color;
+          if(previewIconBg) {
+              previewIconBg.style.color = color;
+              previewIconBg.style.borderColor = color;
+          }
+      }
+
+      // [BARU] Sync Color Inputs
+      if(custThemeColor && custThemeColorText) {
+          custThemeColor.addEventListener('input', () => {
+              const val = custThemeColor.value.toUpperCase();
+              custThemeColorText.value = val;
+              updateThemePreview(val);
+          });
+          custThemeColorText.addEventListener('input', () => {
+              const val = custThemeColorText.value;
+              if(/^#[0-9A-F]{6}$/i.test(val)) {
+                  custThemeColor.value = val;
+                  updateThemePreview(val);
+              }
+          });
+
+          // [BARU] Preset Buttons Logic
+          document.querySelectorAll('.btn-preset-color').forEach(btn => {
+              btn.addEventListener('click', () => {
+                  const color = btn.dataset.color;
+                  custThemeColor.value = color;
+                  custThemeColorText.value = color;
+                  updateThemePreview(color);
+              });
+          });
+      }
       
       const custLoginLogoFile = document.getElementById('cust-login-logo-file');
       const custLoginLogoBase64 = document.getElementById('cust-login-logo-base64');
@@ -473,9 +649,11 @@
       const outletEmbedMapInput = document.getElementById('outlet-embed-map');
       const outletLatInput = document.getElementById('outlet-lat');
       const outletLonInput = document.getElementById('outlet-lon');
-      const outletGofoodInput = document.getElementById('outlet-gofood');
-      const outletShopeeInput = document.getElementById('outlet-shopeefood');
-      const outletGrabInput = document.getElementById('outlet-grabfood');
+      const outletRadiusInput = document.getElementById('outlet-radius');
+      const outletLink1Input = document.getElementById('outlet-link-1');
+      const outletLink2Input = document.getElementById('outlet-link-2');
+      const outletLink3Input = document.getElementById('outlet-link-3');
+      const outletOrderingEnabledInput = document.getElementById('outlet-ordering-enabled');
       const outletImg1File = document.getElementById('outlet-img1-file');
       const outletImg1Base64 = document.getElementById('outlet-img1-base64');
       const outletImg1Preview = document.getElementById('outlet-img1-preview');
@@ -487,7 +665,9 @@
       const outletImg3Preview = document.getElementById('outlet-img3-preview');
 
       // [BARU] Element Toggle Ordering
-      const custOrderingEnabled = document.getElementById('cust-ordering-enabled');
+      const custEnableAiChat = document.getElementById('cust-enable-ai-chat');
+      const custEnableGame = document.getElementById('cust-enable-game');
+      const custEnableGlobalChat = document.getElementById('cust-enable-global-chat');
 
       const custStoreName = document.getElementById('cust-store-name');
       const custWaNumber = document.getElementById('cust-wa-number');
@@ -545,19 +725,66 @@
       function renderOutletList() {
           outletListContainer.innerHTML = '';
           currentOutlets.forEach((outlet, index) => {
-              const div = document.createElement('div');
-              div.style.cssText = 'background: #f9fafb; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;';
+              const div = document.createElement('div');              
+              const isActive = outlet.is_active !== false;
+              const isOrdering = outlet.ordering_enabled !== false;
+              const isReservation = outlet.reservation_enabled !== false;
+              
+              const visibilityToggleLabel = isActive ? '👁️ Terlihat' : '🚫 Tersembunyi';
+              const visibilityToggleStyle = isActive ? 'border: 1px solid #10b981; color: #059669; background: #ecfdf5;' : 'border: 1px solid #ef4444; color: #b91c1c; background: #fef2f2;';
+
+              const orderingToggleLabel = isOrdering ? '✅ Pesan: ON' : '🚫 Pesan: OFF';
+              const orderingToggleStyle = isOrdering ? 'border: 1px solid #10b981; color: #059669; background: #ecfdf5;' : 'border: 1px solid #ef4444; color: #b91c1c; background: #fef2f2;';
+
+              const reservationToggleLabel = isReservation ? '📅 Reservasi: ON' : '🚫 Reservasi: OFF';
+              const reservationToggleStyle = isReservation ? 'border: 1px solid #10b981; color: #059669; background: #ecfdf5;' : 'border: 1px solid #ef4444; color: #b91c1c; background: #fef2f2;';
+              
+              div.style.cssText = `background: #f9fafb; padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e5e7eb; opacity: ${isActive ? '1' : '0.6'};`;
               div.innerHTML = `
-                  <div>
-                      <div style="font-weight: 600; font-size: 14px;">${outlet.name}</div>
-                      <div style="font-size: 12px; color: #6b7280;">ID: ${outlet.id}</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <div>
+                          <div style="font-weight: 600; font-size: 14px;">${outlet.name}</div>
+                          <div style="font-size: 12px; color: #6b7280;">ID: ${outlet.id}</div>
+                      </div>
+                      <div style="display: flex; gap: 8px;">
+                          <button class="btn-edit-outlet" data-index="${index}" style="cursor: pointer; border: 1px solid #d1d5db; background: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">Edit</button>
+                          <button class="btn-delete-outlet" data-index="${index}" style="cursor: pointer; border: 1px solid #fecaca; background: #fee2e2; color: #dc2626; padding: 4px 8px; border-radius: 4px; font-size: 12px;">Hapus</button>
+                      </div>
                   </div>
-                  <div style="display: flex; gap: 8px;">
-                      <button class="btn-edit-outlet" data-index="${index}" style="cursor: pointer; border: 1px solid #d1d5db; background: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">Edit</button>
-                      <button class="btn-delete-outlet" data-index="${index}" style="cursor: pointer; border: 1px solid #fecaca; background: #fee2e2; color: #dc2626; padding: 4px 8px; border-radius: 4px; font-size: 12px;">Hapus</button>
+                  <div style="display: flex; gap: 10px; border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 10px;">
+                      <button class="btn-toggle-visibility" data-index="${index}" style="flex:1; cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; ${visibilityToggleStyle}">${visibilityToggleLabel}</button>
+                      <button class="btn-toggle-ordering" data-index="${index}" style="flex:1; cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; ${orderingToggleStyle}">${orderingToggleLabel}</button>
+                      <button class="btn-toggle-reservation" data-index="${index}" style="flex:1; cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; ${reservationToggleStyle}">${reservationToggleLabel}</button>
                   </div>
               `;
               outletListContainer.appendChild(div);
+          });
+
+          document.querySelectorAll('.btn-toggle-visibility').forEach(btn => {
+              btn.addEventListener('click', () => {
+                  const idx = parseInt(btn.dataset.index);
+                  const outlet = currentOutlets[idx];
+                  outlet.is_active = outlet.is_active === false ? true : false;
+                  renderOutletList();
+              });
+          });
+
+          document.querySelectorAll('.btn-toggle-ordering').forEach(btn => {
+              btn.addEventListener('click', () => {
+                  const idx = parseInt(btn.dataset.index);
+                  const outlet = currentOutlets[idx];
+                  outlet.ordering_enabled = outlet.ordering_enabled === false ? true : false;
+                  renderOutletList();
+              });
+          });
+
+          document.querySelectorAll('.btn-toggle-reservation').forEach(btn => {
+              btn.addEventListener('click', () => {
+                  const idx = parseInt(btn.dataset.index);
+                  const outlet = currentOutlets[idx];
+                  outlet.reservation_enabled = outlet.reservation_enabled === false ? true : false;
+                  renderOutletList();
+              });
           });
 
           document.querySelectorAll('.btn-edit-outlet').forEach(btn => {
@@ -587,9 +814,12 @@
               outletEmbedMapInput.value = outlet.embed_map || '';
               outletLatInput.value = outlet.lat || '';
               outletLonInput.value = outlet.lon || '';
-              outletGofoodInput.value = outlet.links?.gofood || '';
-              outletShopeeInput.value = outlet.links?.shopeefood || '';
-              outletGrabInput.value = outlet.links?.grabfood || '';
+              outletRadiusInput.value = outlet.radius || 50;
+              outletLink1Input.value = outlet.links?.['1'] || outlet.links?.gofood || '';
+              outletLink2Input.value = outlet.links?.['2'] || outlet.links?.shopeefood || '';
+              outletLink3Input.value = outlet.links?.['3'] || outlet.links?.grabfood || '';
+              outletOrderingEnabledInput.checked = outlet.ordering_enabled !== false; // Default true
+              document.getElementById('outlet-is-active').checked = outlet.is_active !== false; // Default true
               outletIdInput.dataset.auto = 'false'; // [BARU] Jangan auto-update saat edit
               const imgs = outlet.images || [];
               setImgState(outletImg1Base64, outletImg1Preview, imgs[0]);
@@ -604,9 +834,12 @@
               outletEmbedMapInput.value = '';
               outletLatInput.value = '';
               outletLonInput.value = '';
-              outletGofoodInput.value = '';
-              outletShopeeInput.value = '';
-              outletGrabInput.value = '';
+              outletRadiusInput.value = 50;
+              outletLink1Input.value = '';
+              outletLink2Input.value = '';
+              outletLink3Input.value = '';
+              outletOrderingEnabledInput.checked = true;
+              document.getElementById('outlet-is-active').checked = true;
               outletIdInput.dataset.auto = 'true'; // [BARU] Aktifkan auto-update untuk item baru
               setImgState(outletImg1Base64, outletImg1Preview, null);
               setImgState(outletImg2Base64, outletImg2Preview, null);
@@ -666,11 +899,14 @@
               embed_map: outletEmbedMapInput.value.trim(),
               lat: parseFloat(outletLatInput.value) || 0,
               lon: parseFloat(outletLonInput.value) || 0,
+              radius: parseInt(outletRadiusInput.value, 10) || 50,
               links: {
-                  gofood: outletGofoodInput.value.trim(),
-                  shopeefood: outletShopeeInput.value.trim(),
-                  grabfood: outletGrabInput.value.trim()
+                  '1': outletLink1Input.value.trim(),
+                  '2': outletLink2Input.value.trim(),
+                  '3': outletLink3Input.value.trim()
               },
+              ordering_enabled: outletOrderingEnabledInput.checked,
+              is_active: document.getElementById('outlet-is-active').checked,
               images: images
           };
 
@@ -737,11 +973,19 @@
           try {
               const snap = await db.ref('customer_app_settings').once('value');
               const data = snap.val() || {};
+              console.log('Data dimuat dari Firebase (customer_app_settings):', data); // Debugging: Cek di Console (F12)
+
               if (data.logo) {
                   custLogoBase64.value = data.logo;
                   custLogoPreview.src = data.logo;
                   custLogoPreview.style.display = 'block';
                   document.getElementById('btn-clear-logo').style.display = 'flex';
+              }
+              // [BARU] Load Theme Color
+              if (data.theme_color) {
+                  custThemeColor.value = data.theme_color;
+                  custThemeColorText.value = data.theme_color;
+                  updateThemePreview(data.theme_color);
               }
               if (data.login_logo) {
                   custLoginLogoBase64.value = data.login_logo;
@@ -830,14 +1074,37 @@
                   currentOutlets = Array.isArray(data.outlets) 
                       ? data.outlets 
                       : Object.values(data.outlets).filter(item => item); // Filter null/undefined
-                  renderOutletList();
-              }
-
-              // [BARU] Load Ordering Enabled
-              if (data.ordering_enabled !== undefined) {
-                  custOrderingEnabled.checked = data.ordering_enabled;
               } else {
-                  custOrderingEnabled.checked = true; // Default true
+                  currentOutlets = []; // Pastikan kosong jika tidak ada data di Firebase
+              }
+              renderOutletList();
+              // Sync lokasi + radius ke localStorage untuk Absensi GPS (RBM Pro)
+              var rbmLocs = {};
+              currentOutlets.forEach(function(o) {
+                if (o.id) rbmLocs[o.id] = { lat: o.lat, lon: o.lon, radius: (o.radius != null ? o.radius : 50) };
+              });
+              localStorage.setItem('rbm_outlet_locations', JSON.stringify(rbmLocs));
+
+              if (data.enable_ai_chat !== undefined) {
+                  custEnableAiChat.checked = data.enable_ai_chat;
+              } else {
+                  custEnableAiChat.checked = true;
+              }
+              if (data.enable_game !== undefined) {
+                  custEnableGame.checked = data.enable_game;
+              } else {
+                  custEnableGame.checked = true;
+              }
+              if (data.enable_global_chat !== undefined) {
+                  custEnableGlobalChat.checked = data.enable_global_chat;
+              } else {
+                  custEnableGlobalChat.checked = true;
+              }
+              // [BARU]
+              if (data.reservation_enabled !== undefined) {
+                  document.getElementById('cust-enable-reservation').checked = data.reservation_enabled;
+              } else {
+                  document.getElementById('cust-enable-reservation').checked = true;
               }
 
               custStoreName.value = data.storeName || '';
@@ -851,6 +1118,7 @@
       }
 
       saveCustSettingsBtn.addEventListener('click', async () => {
+        try {
           // Collect banners
           const banners = [];
           if (banner1Base64.value) banners.push(banner1Base64.value);
@@ -865,6 +1133,7 @@
 
           const settings = {
               logo: custLogoBase64.value,
+              theme_color: custThemeColor.value, // [BARU] Save Theme Color
               login_logo: custLoginLogoBase64.value,
               point_icon: custPointIconBase64.value,
               exchange_icon: custExchangeIconBase64.value,
@@ -884,16 +1153,24 @@
               promo_slider: banners,
               outlets: currentOutlets,
               special_offers: specialOffers,
-              ordering_enabled: custOrderingEnabled.checked // [BARU] Simpan status fitur pesan
+              enable_ai_chat: custEnableAiChat.checked,
+              reservation_enabled: document.getElementById('cust-enable-reservation').checked,
+              enable_game: custEnableGame.checked,
+              enable_global_chat: custEnableGlobalChat.checked
           };
-          try {
-              // [FIX] Gunakan update() bukan set() agar tidak menghapus data lain (outlets, dll)
-              await db.ref('customer_app_settings').update(settings);
+          // [FIX] Gunakan update() bukan set() agar tidak menghapus data lain (outlets, dll)
+          await db.ref('customer_app_settings').update(settings);
               
               // [DIUBAH] Full Sync Outlet ke System (rbm_outlets)
-              // Menjadikan halaman ini sebagai master data outlet
               const systemOutlets = currentOutlets.map(o => o.id).filter(id => id);
               localStorage.setItem('rbm_outlets', JSON.stringify(systemOutlets));
+
+              // Sync lokasi + radius per outlet untuk Absensi GPS (RBM Pro)
+              const rbmOutletLocations = {};
+              currentOutlets.forEach(o => {
+                if (o.id) rbmOutletLocations[o.id] = { lat: o.lat, lon: o.lon, radius: o.radius != null ? o.radius : 50 };
+              });
+              localStorage.setItem('rbm_outlet_locations', JSON.stringify(rbmOutletLocations));
 
               CustomUI.success('Pengaturan Web Customer berhasil disimpan & Outlet disinkronkan!');
           } catch (e) {

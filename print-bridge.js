@@ -101,16 +101,20 @@ app.get('/config', (req, res) => {
 
 // 3. Fungsi Utama: Cetak Struk
 app.post('/print', (req, res) => {
-    const { printerName, content } = req.body;
+    const { printerName, printerIP, content } = req.body;
 
-    const printerIP = PRINTER_CONFIG[printerName];
+    // [BARU] Jika printerIP dikirim dari Web App (kelompok printer), pakai langsung
+    const printerIPToUse = printerIP && typeof printerIP === 'string' && printerIP.trim()
+        ? printerIP.trim()
+        : (PRINTER_CONFIG[printerName] || null);
 
-    if (!printerIP) {
-        console.error(`❌ Printer '${printerName}' tidak ditemukan.`);
-        return res.status(400).json({ status: 'error', message: `Printer '${printerName}' tidak ditemukan di konfigurasi.` });
+    if (!printerIPToUse) {
+        console.error(`❌ Printer tidak ditemukan: ${printerName || 'IP tidak diberikan'}.`);
+        return res.status(400).json({ status: 'error', message: 'Printer tidak ditemukan. Set nama printer di konfigurasi atau kirim printerIP dari Pengaturan Kelompok Printer.' });
     }
 
-    console.log(`🖨️  Mencetak ke ${printerName} (${printerIP})...`);
+    const label = printerName || printerIPToUse;
+    console.log(`🖨️  Mencetak ke ${label} (${printerIPToUse})...`);
 
     // Membuka koneksi ke Printer Thermal (Port standar 9100)
     const client = new net.Socket();
@@ -118,7 +122,7 @@ app.post('/print', (req, res) => {
     // Timeout koneksi 5 detik
     client.setTimeout(5000);
 
-    client.connect(9100, printerIP, () => {
+    client.connect(9100, printerIPToUse, () => {
         // Kirim perintah cetak (ESC/POS commands)
         if (Array.isArray(content)) {
              const buffer = Buffer.from(content);
@@ -131,13 +135,13 @@ app.post('/print', (req, res) => {
     });
 
     client.on('timeout', () => {
-        console.error(`❌ Timeout koneksi ke printer ${printerName}`);
+        console.error(`❌ Timeout koneksi ke printer ${label}`);
         client.destroy();
         if (!res.headersSent) res.status(500).json({ status: 'error', message: 'Koneksi printer timeout' });
     });
 
     client.on('error', (err) => {
-        console.error(`❌ Gagal konek ke printer ${printerName}:`, err.message);
+        console.error(`❌ Gagal konek ke printer ${label}:`, err.message);
         if (!res.headersSent) res.status(500).json({ status: 'error', message: 'Gagal koneksi ke printer: ' + err.message });
     });
 

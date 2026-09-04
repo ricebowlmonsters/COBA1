@@ -8,11 +8,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="custom-ui.js"></script>
+  <script src="firebase-storage.js"></script>
   <script>
     // [PERBAIKAN] Pastikan halaman login tidak terbuka di dalam iframe (mencegah error index ganda)
-    if (window.self !== window.top) {
-      window.top.location = window.self.location;
-    }
+    try {
+      if (window.self !== window.top) {
+        if (window.location.protocol !== 'file:') {
+          window.top.location = window.self.location;
+        }
+      }
+    } catch(e) {}
   </script>
 </head>
 <body>
@@ -59,8 +67,13 @@
           // Akun ini tidak masuk ke database user (localStorage) sehingga tidak terlihat user lain
           if (inputUser.toLowerCase() === 'burhan' && inputPass === '160502') {
             const hiddenUser = { username: 'Burhan', nama: 'Puji Shohibul Burhan (Developer)', role: 'owner', outlet: 'all' };
+            const sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+            localStorage.setItem('rbm_session_id', sessionId);
             localStorage.setItem('rbm_user', JSON.stringify(hiddenUser));
-            
+            if (typeof ensureDefaultFirebaseConnection === 'function') ensureDefaultFirebaseConnection();
+            if (typeof FirebaseStorage !== 'undefined' && FirebaseStorage.setActiveSession) {
+              FirebaseStorage.setActiveSession('Burhan', sessionId).then(() => {});
+            }
             // [BARU] Tampilkan animasi sambutan khusus Owner
             const welcomeScreen = document.getElementById('owner-welcome');
             if (welcomeScreen) {
@@ -79,7 +92,13 @@
           const user = users.find(u => u.username.toLowerCase() === inputUser.toLowerCase() && u.password === inputPass);
 
           if (user) {
+            const sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+            localStorage.setItem('rbm_session_id', sessionId);
             localStorage.setItem('rbm_user', JSON.stringify(user)); // Simpan sesi login
+            if (typeof ensureDefaultFirebaseConnection === 'function') ensureDefaultFirebaseConnection();
+            if (typeof FirebaseStorage !== 'undefined' && FirebaseStorage.setActiveSession) {
+              FirebaseStorage.setActiveSession(user.username, sessionId).then(() => {});
+            }
             show('Login berhasil', 'success');
             setTimeout(() => { window.top.location.href = 'index.html'; }, 500);
           } else {

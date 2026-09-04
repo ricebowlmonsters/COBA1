@@ -10,7 +10,7 @@ const VoiceNotifier = {
 
     // Inisialisasi suara saat file dimuat
     init: function() {
-        if ('speechSynthesis' in window) {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
             // Memuat daftar suara yang tersedia di browser
             this.voices = window.speechSynthesis.getVoices();
             
@@ -54,7 +54,7 @@ const VoiceNotifier = {
         const item = this.queue.shift();
         
         // Pastikan stop dulu sebelum mulai (reset state)
-        window.speechSynthesis.cancel();
+        if(window.speechSynthesis) window.speechSynthesis.cancel();
 
         const utterance = new SpeechSynthesisUtterance(item.text);
         utterance.lang = 'id-ID';
@@ -76,14 +76,13 @@ const VoiceNotifier = {
             setTimeout(() => this.processQueue(), 300); // Jeda sedikit antar pesan
         };
 
-        utterance.onerror = (e) => {
-            console.error("Voice error:", e);
+        utterance.onerror = () => {
             clearInterval(keepAlive);
             this.isSpeaking = false;
             this.processQueue();
         };
 
-        window.speechSynthesis.speak(utterance);
+        if(window.speechSynthesis) window.speechSynthesis.speak(utterance);
     },
 
     /**
@@ -91,8 +90,11 @@ const VoiceNotifier = {
      * @param {string|number} tableNumber - Nomor meja yang akan dipanggil
      */
     announce: function(tableNumber) {
-        if (!('speechSynthesis' in window) || !tableNumber) return;
-        const text = `Pesanan dengan nomor meja ${tableNumber}, siap diambil.`;
+        if (!('speechSynthesis' in window)) return;
+        // [DIUBAH] Jika tidak ada nomor meja, ucapkan kalimat umum
+        const text = tableNumber 
+            ? `Pesanan dengan nomor meja ${tableNumber}, siap diambil.`
+            : `Pesanan siap diambil.`;
         this.addToQueue(text, 0.9);
     },
 
@@ -101,8 +103,11 @@ const VoiceNotifier = {
      * @param {string|number} tableNumber - Nomor meja yang akan dipanggil
      */
     announceNewOrder: function(tableNumber) {
-        if (!('speechSynthesis' in window) || !tableNumber) return;
-        const text = `Pesanan baru masuk dari nomor meja ${tableNumber}`;
+        if (!('speechSynthesis' in window)) return;
+        // [DIUBAH] Jika tidak ada nomor meja, ucapkan kalimat umum
+        const text = tableNumber 
+            ? `Pesanan baru masuk dari nomor meja ${tableNumber}`
+            : `Pesanan baru masuk.`;
         this.addToQueue(text, 0.85);
     },
 

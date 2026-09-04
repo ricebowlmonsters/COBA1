@@ -77,6 +77,17 @@
     </header>
     <main class="content">
 
+      <section id="section-jadwal-absensi" class="card" style="margin-bottom: 20px;">
+        <h3 class="card-title">Jadwal & Absensi (RBM Pro)</h3>
+        <p class="card-subtitle" style="margin-bottom: 16px; font-size: 12px;">Atur lokasi kantor per outlet, jam masuk/pulang per shift, durasi istirahat, dan perhitungan telat untuk Absensi GPS &amp; Rekap Gaji. <strong>Hanya Owner</strong> yang dapat mengubah pengaturan ini.</p>
+        <a href="rbm-pengaturan-jadwal-absensi.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #fff;">
+          &#128197; Pengaturan Jadwal &amp; Absensi
+        </a>
+        <a href="rbm-pengaturan-password-absensi.html" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; margin-left: 8px;">
+          &#128274; Pengaturan Password Absensi
+        </a>
+      </section>
+
       <section class="card">
         <h3 class="card-title">Pengaturan Printer</h3>
         <p class="card-subtitle" style="margin-bottom: 16px; font-size: 12px;">Aplikasi menggunakan printer bawaan browser (Google Chrome). Pastikan printer thermal sudah diset sebagai default.</p>
@@ -88,6 +99,36 @@
             </p>
         </div>
 
+        <hr style="margin: 24px 0; border: 0; border-top: 1px solid #e5e7eb;">
+        <h4 style="margin: 0 0 8px; font-size: 15px;">🖨️ Kelompok Printer by IP (WiFi)</h4>
+        <p class="card-subtitle" style="margin-bottom: 12px; font-size: 12px;">Buat nama printer dan IP sendiri. Printer kasir untuk struk customer; printer checker untuk slip checker; printer per item atur di Kelola Menu (form Tambah/Edit Menu).</p>
+        <div id="printer-groups-list" style="margin-bottom: 16px;"></div>
+        <div class="form-group" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+          <div style="flex: 1; min-width: 140px;">
+            <label class="form-label" for="new-printer-name">Nama Printer</label>
+            <input type="text" id="new-printer-name" class="form-input" placeholder="Contoh: Dapur 1">
+          </div>
+          <div style="flex: 1; min-width: 160px;">
+            <label class="form-label" for="new-printer-ip">IP Printer (WiFi)</label>
+            <input type="text" id="new-printer-ip" class="form-input" placeholder="192.168.1.100">
+          </div>
+          <button id="add-printer-group-btn" class="btn btn-secondary">Tambah Printer</button>
+        </div>
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+          <h4 style="margin: 0 0 8px; font-size: 14px;">Printer Kasir (struk lengkap)</h4>
+          <p style="font-size: 12px; color: #6b7280; margin-bottom: 12px;">Pilih satu printer untuk struk kasir yang keluar untuk customer.</p>
+          <select id="printer-kasir-select" class="form-input" style="max-width: 280px;">
+            <option value="">-- Pilih printer kasir --</option>
+          </select>
+        </div>
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+          <h4 style="margin: 0 0 8px; font-size: 14px;">Printer Checker</h4>
+          <p style="font-size: 12px; color: #6b7280; margin-bottom: 12px;">Pilih printer untuk slip checker (salinan struk untuk pemeriksaan).</p>
+          <select id="printer-checker-select" class="form-input" style="max-width: 280px;">
+            <option value="">-- Pilih printer checker --</option>
+          </select>
+        </div>
+        <button id="save-printer-groups-btn" class="btn btn-primary" style="margin-top: 16px;">Simpan Kelompok Printer</button>
       </section>
 
       <section class="card">
@@ -103,12 +144,25 @@
         <div id="add-user-form-container" style="border-top: 1px solid #e5e7eb; margin-top: 20px; padding-top: 20px;">
           <h4 style="margin-top:0; margin-bottom: 12px; font-size: 16px;">Tambah Pengguna Baru</h4>
           <div class="form-group">
+            <label class="form-label" for="new-user-name">Nama Lengkap</label>
+            <input type="text" id="new-user-name" class="form-input" placeholder="Nama lengkap">
+          </div>
+          <div class="form-group">
             <label class="form-label" for="new-user-username">Username</label>
             <input type="text" id="new-user-username" class="form-input" placeholder="Username">
           </div>
           <div class="form-group">
             <label class="form-label" for="new-user-password">Password</label>
             <input type="text" id="new-user-password" class="form-input" placeholder="Password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="new-user-jabatan">Jabatan Approval</label>
+            <select id="new-user-jabatan" class="form-input">
+              <option value="">Tidak menjadi approver</option>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Manager Outlet">Manager Outlet</option>
+              <option value="Supervisor Regional">Supervisor Regional</option>
+            </select>
           </div>
           <div class="form-group">
             <label class="form-label" for="new-user-role">Role / Jabatan</label>
@@ -272,7 +326,7 @@
   <!-- [BARU] Firebase SDK untuk Settings -->
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-
+  <script src="firebase-storage.js"></script>
   <script src="custom-ui.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -288,7 +342,9 @@
       
       const userListDiv = document.getElementById('user-list');
       const newUserUsernameInput = document.getElementById('new-user-username');
+      const newUserNameInput = document.getElementById('new-user-name');
       const newUserPasswordInput = document.getElementById('new-user-password');
+      const newUserJabatanSelect = document.getElementById('new-user-jabatan');
       const newUserRoleSelect = document.getElementById('new-user-role');
       const newUserOutletSelect = document.getElementById('new-user-outlet');
       const userOutletContainer = document.getElementById('user-outlet-container');
@@ -316,6 +372,7 @@
 
       // --- Kunci LocalStorage ---
       const RBM_PRINTER_CONFIG = 'rbm_printer_config';
+      const RBM_PRINTER_GROUPS = 'rbm_printer_groups';
       const RBM_OUTLETS = 'rbm_outlets';
       const RBM_SETTINGS = 'rbm_settings';
       const RBM_ACTIVE_OUTLETS = 'rbm_active_outlets'; // [BARU] Kunci untuk outlet aktif
@@ -324,18 +381,26 @@
       const RBM_PAYMENT_METHODS = 'rbm_payment_methods'; // [BARU] Kunci Metode Pembayaran
 
       // [BARU] Inisialisasi Firebase
-      const firebaseConfig = {
-        apiKey: "AIzaSyDWQG53tP2zKILTwPSJQpiVzFNyvYLxLqw",
-        authDomain: "ricebowlmonst.firebaseapp.com",
-        databaseURL: "https://ricebowlmonst-default-rtdb.firebaseio.com",
-        projectId: "ricebowlmonst",
-        storageBucket: "ricebowlmonst.firebasestorage.app",
-        messagingSenderId: "723669558962",
-        appId: "1:723669558962:web:c17a1a4683a86cc5a88bab",
-        measurementId: "G-1G3JF6ZFRP"
-      };
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      const db = firebase.database();
+      // [DIUBAH] Gunakan initRbmDB dari custom-ui.js
+      const db = initRbmDB();
+
+      // [BARU] Cek Mode Offline untuk menyembunyikan fitur multi-outlet
+      function checkOfflineMode() {
+          if (isRbmOfflineMode()) {
+              // Sembunyikan Manajemen Outlet
+              // [DIUBAH] Tampilkan kembali agar bisa ganti nama outlet
+              // const outletSection = document.getElementById('outlet-list').closest('section');
+              // if (outletSection) outletSection.style.display = 'none';
+              
+              // Sembunyikan Pilihan Outlet Aktif
+              const activeOutletSection = document.getElementById('active-outlets-list').closest('section');
+              if (activeOutletSection) activeOutletSection.style.display = 'none';
+
+              // Sembunyikan Pilihan Outlet di Payment & Memo
+              if(document.getElementById('pm-outlet-select')) document.getElementById('pm-outlet-select').closest('.form-group').style.display = 'none';
+              if(document.getElementById('memo-outlet-select')) document.getElementById('memo-outlet-select').closest('.form-group').style.display = 'none';
+          }
+      }
 
 
       // --- Fungsi ---
@@ -349,7 +414,15 @@
         updateAddUserFormState(); // [BARU] Sesuaikan form tambah user berdasarkan role
         updateOutletUI(); // [BARU] Sembunyikan manajemen outlet jika bukan owner
         updateConfigPermissions(); // [BARU] Sembunyikan input config jika bukan owner/manager
+        // [BARU] Pengaturan Jadwal & Absensi hanya untuk Owner; Manager/Staff tidak bisa mengubah
+        const sectionJadwal = document.getElementById('section-jadwal-absensi');
+        if (sectionJadwal) {
+          const u = JSON.parse(localStorage.getItem('rbm_user') || '{}');
+          sectionJadwal.style.display = (u.role === 'owner') ? 'block' : 'none';
+        }
         renderCounterSettings(); // [BARU] Render pengaturan counter
+        checkOfflineMode(); // [BARU] Cek mode offline
+        renderPrinterGroups(); // [BARU] Kelompok printer by IP + dropdown kasir & checker
 
         // General Settings
         const settings = JSON.parse(localStorage.getItem(RBM_SETTINGS) || '{}');
@@ -387,7 +460,64 @@
         localStorage.setItem(RBM_ACTIVE_OUTLETS, JSON.stringify(activeOutlets));
       }
 
-      // [BARU] Fungsi Render Pengaturan Counter
+      // [BARU] Kelompok Printer by IP — printer kasir + printer checker (per menu di Kelola Menu)
+      function getPrinterGroups() {
+        const raw = localStorage.getItem(RBM_PRINTER_GROUPS);
+        if (!raw) return { printers: [], printerKasir: '', printerChecker: '' };
+        try {
+          const o = JSON.parse(raw);
+          return {
+            printers: o.printers || [],
+            printerKasir: o.printerKasir || '',
+            printerChecker: o.printerChecker || ''
+          };
+        } catch (e) { return { printers: [], printerKasir: '', printerChecker: '' }; }
+      }
+      function savePrinterGroups(data) {
+        localStorage.setItem(RBM_PRINTER_GROUPS, JSON.stringify(data));
+      }
+      function renderPrinterGroups() {
+        const listEl = document.getElementById('printer-groups-list');
+        const addName = document.getElementById('new-printer-name');
+        const addIp = document.getElementById('new-printer-ip');
+        if (!listEl) return;
+        const { printers } = getPrinterGroups();
+        if (printers.length === 0) {
+          listEl.innerHTML = '<p style="font-size: 13px; color: #6b7280;">Belum ada printer. Tambah printer dengan nama dan IP WiFi.</p>';
+        } else {
+          listEl.innerHTML = printers.map((p, i) => `
+            <div class="form-group" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+              <span style="font-weight: 600; min-width: 100px;">${(p.name || p.id || '').replace(/</g, '&lt;')}</span>
+              <span style="font-family: monospace; color: #4b5563;">${(p.ip || '').replace(/</g, '&lt;')}</span>
+              <button type="button" class="btn btn-secondary btn-delete-printer-group" data-index="${i}" style="padding: 4px 10px; font-size: 12px;">Hapus</button>
+            </div>
+          `).join('');
+        }
+        if (addName) addName.value = '';
+        if (addIp) addIp.value = '';
+        renderPrinterKasirSelect();
+        renderPrinterCheckerSelect();
+      }
+      function renderPrinterKasirSelect() {
+        const sel = document.getElementById('printer-kasir-select');
+        if (!sel) return;
+        const { printers, printerKasir } = getPrinterGroups();
+        sel.innerHTML = '<option value="">-- Pilih printer kasir --</option>' +
+          printers.map(p => {
+            const id = p.id || p.name || '';
+            return '<option value="' + id.replace(/"/g, '&quot;') + '"' + (printerKasir === id ? ' selected' : '') + '>' + (p.name || p.id || '') + ' (' + (p.ip || '') + ')</option>';
+          }).join('');
+      }
+      function renderPrinterCheckerSelect() {
+        const sel = document.getElementById('printer-checker-select');
+        if (!sel) return;
+        const { printers, printerChecker } = getPrinterGroups();
+        sel.innerHTML = '<option value="">-- Pilih printer checker --</option>' +
+          printers.map(p => {
+            const id = p.id || p.name || '';
+            return '<option value="' + id.replace(/"/g, '&quot;') + '"' + (printerChecker === id ? ' selected' : '') + '>' + (p.name || p.id || '') + ' (' + (p.ip || '') + ')</option>';
+          }).join('');
+      }
       async function renderCounterSettings() {
         const currentUser = JSON.parse(localStorage.getItem('rbm_user') || '{}');
         const container = document.getElementById('order-counter-settings');
@@ -543,6 +673,13 @@
         // Jika kosong, berikan nilai default
         return stored ? JSON.parse(stored) : ['sidoarjo', 'surabaya'];
       }
+      
+      // [BARU] Fungsi untuk mendapatkan outlet internal (tidak tampil di web customer)
+      function getInternalOutlets() {
+        const stored = localStorage.getItem('rbm_internal_outlets');
+        // Defaultnya selalu ada 'office'
+        return stored ? JSON.parse(stored) : ['office'];
+      }
 
       function saveOutlets(outlets) {
         localStorage.setItem(RBM_OUTLETS, JSON.stringify(outlets));
@@ -552,7 +689,10 @@
 
       function renderOutlets() {
         const currentUser = JSON.parse(localStorage.getItem('rbm_user') || '{}');
-        const outlets = getOutlets();
+        // [DIUBAH] Gabungkan outlet publik dan internal untuk ditampilkan di manajemen
+        const publicOutlets = getOutlets();
+        const internalOutlets = getInternalOutlets();
+        const outlets = [...new Set([...publicOutlets, ...internalOutlets])];
         outletListDiv.innerHTML = '';
         if (outlets.length === 0) {
           outletListDiv.innerHTML = '<p class="muted" style="text-align: center;">Belum ada outlet.</p>';
@@ -561,11 +701,13 @@
         outlets.forEach(outlet => {
           const item = document.createElement('div');
           item.className = 'outlet-list-item';
+          const isInternal = internalOutlets.includes(outlet);
           
           const deleteBtn = currentUser.role === 'owner' ? `<button data-outlet="${outlet}" class="btn-delete" style="background:none; border:none; color:red; cursor:pointer; font-size: 16px;">✕</button>` : '';
+          const internalBadge = isInternal ? '<span style="font-size:10px; background:#eef2ff; color:#4338ca; padding:2px 6px; border-radius:4px; margin-left:8px;">Internal</span>' : '';
           
           item.innerHTML = `
-            <span>${outlet}</span>
+            <span>${outlet}${internalBadge}</span>
             ${deleteBtn}
           `;
           outletListDiv.appendChild(item);
@@ -651,9 +793,10 @@
 
           item.innerHTML = `
             <div>
-              <div style="font-weight:600;">${user.username} ${roleBadge}</div>
-              <div style="font-size: 12px; color: #6b7280;">Pass: ${user.password} • ${outletInfo}</div>
+              <div style="font-weight:600;">${user.nama || user.username} ${roleBadge}</div>
+              <div style="font-size: 12px; color: #6b7280;">User: ${user.username} • Pass: ${user.password} • ${user.jabatan || outletInfo}</div>
             </div>
+            <button data-username="${user.username}" class="btn-edit-user" style="background:#2563eb; border:none; color:white; cursor:pointer; font-size:12px; padding:4px 8px; margin-left:auto; margin-right:6px;">Edit</button>
             <button data-username="${user.username}" class="btn-delete-user" style="background:none; border:none; color:red; cursor:pointer; font-size: 16px;">✕</button>
           `;
           userListDiv.appendChild(item);
@@ -917,11 +1060,21 @@
 
         const newOutlet = newOutletInput.value.trim().toLowerCase().replace(/\s+/g, '-');
         if (newOutlet) {
-          const outlets = getOutlets();
-          if (!outlets.includes(newOutlet)) {
-            outlets.push(newOutlet);
-            saveOutlets(outlets);
-            renderActiveOutletsSelection(); // [BARU] Perbarui daftar pilihan outlet aktif
+          // [DIUBAH] Cek ke semua jenis outlet agar tidak duplikat
+          const publicOutlets = getOutlets();
+          const internalOutlets = getInternalOutlets();
+          const allOutlets = [...publicOutlets, ...internalOutlets];
+
+          if (!allOutlets.includes(newOutlet)) {
+            // [DIUBAH] Logika: Jika nama outlet adalah "office", masukkan ke internal. Jika tidak, masukkan ke publik.
+            if (newOutlet === 'office') {
+                internalOutlets.push(newOutlet);
+                localStorage.setItem('rbm_internal_outlets', JSON.stringify(internalOutlets));
+            } else {
+                publicOutlets.push(newOutlet);
+                saveOutlets(publicOutlets); // saveOutlets hanya menyimpan outlet publik
+            }
+            renderActiveOutletsSelection();
             newOutletInput.value = '';
           } else {
             CustomUI.alert('Nama outlet sudah ada.');
@@ -933,8 +1086,10 @@
       if (addUserBtn) {
         addUserBtn.addEventListener('click', async () => {
             const currentUser = JSON.parse(localStorage.getItem('rbm_user') || '{}');
+            const nama = newUserNameInput.value.trim();
             const username = newUserUsernameInput.value.trim();
             const password = newUserPasswordInput.value.trim();
+            const jabatan = newUserJabatanSelect.value;
             const role = newUserRoleSelect.value;
             
             let outlet = 'none';
@@ -953,11 +1108,13 @@
             }
 
             const users = getUsers();
-            users.push({ username, password, role, outlet });
+            users.push({ username, nama, password, jabatan, role, outlet });
             saveUsers(users);
             
             newUserUsernameInput.value = '';
+            newUserNameInput.value = '';
             newUserPasswordInput.value = '';
+            newUserJabatanSelect.value = '';
             CustomUI.success('Pengguna berhasil ditambahkan.');
         });
       }
@@ -990,11 +1147,48 @@
             }
 
             if (await CustomUI.confirm(`Anda yakin ingin menghapus outlet "${outletToDelete}"?`, 'Hapus Outlet', true)) {
-              let outlets = getOutlets();
-              outlets = outlets.filter(o => o !== outletToDelete);
-              saveOutlets(outlets);
+              // [DIUBAH] Cek dan hapus dari kedua jenis list
+              let publicOutlets = getOutlets();
+              let internalOutlets = getInternalOutlets();
+              
+              const publicIndex = publicOutlets.indexOf(outletToDelete);
+              if (publicIndex > -1) {
+                  publicOutlets.splice(publicIndex, 1);
+                  saveOutlets(publicOutlets);
+              }
+              
+              const internalIndex = internalOutlets.indexOf(outletToDelete);
+              if (internalIndex > -1) {
+                  internalOutlets.splice(internalIndex, 1);
+                  localStorage.setItem('rbm_internal_outlets', JSON.stringify(internalOutlets));
+              }
+              renderActiveOutletsSelection();
             }
           }
+        } else if (e.target.classList.contains('btn-edit-user')) {
+          const usernameToEdit = e.target.dataset.username;
+          const users = getUsers();
+          const user = users.find(u => u.username === usernameToEdit);
+          if (!user) return;
+          const nama = prompt('Nama lengkap:', user.nama || '');
+          if (nama === null) return;
+          const password = prompt('Password:', user.password || '');
+          if (password === null) return;
+          const jabatan = prompt('Jabatan (Supervisor, Manager Outlet, Supervisor Regional, Manager Regional):', user.jabatan || '');
+          if (jabatan === null) return;
+          const outlet = prompt('Lokasi/outlet:', user.outlet || 'none');
+          if (outlet === null) return;
+          user.nama = nama.trim();
+          user.password = password.trim();
+          user.jabatan = jabatan.trim();
+          user.outlet = outlet.trim();
+          saveUsers(users);
+          const current = JSON.parse(localStorage.getItem('rbm_user') || '{}');
+          if (current.username === usernameToEdit) {
+            Object.assign(current, user);
+            localStorage.setItem('rbm_user', JSON.stringify(current));
+          }
+          CustomUI.success('Pengguna berhasil diperbarui.');
         } else if (e.target.classList.contains('btn-delete-user')) {
             // [BARU] Hapus User
             const usernameToDelete = e.target.dataset.username;
@@ -1014,6 +1208,45 @@
         } else if (e.target.matches('#active-outlets-list input[type="checkbox"]')) {
           // [BARU] Jika toggle outlet diubah, simpan otomatis
           handleSettingChange();
+        } else if (e.target.id === 'add-printer-group-btn') {
+          const nameInput = document.getElementById('new-printer-name');
+          const ipInput = document.getElementById('new-printer-ip');
+          const name = (nameInput && nameInput.value || '').trim().toUpperCase().replace(/\s+/g, '_');
+          const ip = (ipInput && ipInput.value || '').trim();
+          if (!name || !ip) {
+            CustomUI.alert('Nama printer dan IP harus diisi.');
+            return;
+          }
+          const data = getPrinterGroups();
+          if (data.printers.some(p => (p.id || p.name) === name)) {
+            CustomUI.alert('Nama printer sudah ada.');
+            return;
+          }
+          data.printers.push({ id: name, name: name, ip: ip });
+          savePrinterGroups(data);
+          renderPrinterGroups();
+          CustomUI.success('Printer ditambahkan.');
+        } else if (e.target.id === 'save-printer-groups-btn') {
+          const data = getPrinterGroups();
+          const kasirSel = document.getElementById('printer-kasir-select');
+          if (kasirSel) data.printerKasir = (kasirSel.value || '').trim() || '';
+          const checkerSel = document.getElementById('printer-checker-select');
+          if (checkerSel) data.printerChecker = (checkerSel.value || '').trim() || '';
+          savePrinterGroups(data);
+          CustomUI.success('Kelompok printer disimpan.');
+        } else if (e.target.classList.contains('btn-delete-printer-group')) {
+          const idx = parseInt(e.target.dataset.index, 10);
+          if (isNaN(idx)) return;
+          const data = getPrinterGroups();
+          const removedId = (data.printers[idx] && (data.printers[idx].id || data.printers[idx].name)) || null;
+          data.printers.splice(idx, 1);
+          if (removedId) {
+            if (data.printerKasir === removedId) data.printerKasir = '';
+            if (data.printerChecker === removedId) data.printerChecker = '';
+          }
+          savePrinterGroups(data);
+          renderPrinterGroups();
+          CustomUI.success('Printer dihapus.');
         }
       });
 

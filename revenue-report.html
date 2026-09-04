@@ -231,10 +231,6 @@
     <main class="content">
       <section class="card">
         <div class="filters">
-          <select id="outlet" aria-label="Pilih outlet" style="grid-column: 1 / -1;">
-            <option value="sidoarjo">Sidoarjo</option>
-            <option value="surabaya">Surabaya</option>
-          </select>
           <div style="grid-column: 1 / -1; display: flex; gap: 12px;">
             <select id="outlet" aria-label="Pilih outlet" style="flex: 1;">
               <option value="sidoarjo">Sidoarjo</option>
@@ -428,7 +424,7 @@
           <div id="stat-net-sales" class="stat-value" style="color: #059669;">Rp 0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">PPN</div>
+          <div class="stat-label" id="stat-tax-label">PPN</div>
           <div id="stat-tax" class="stat-value" style="color: #d97706;">Rp 0</div>
         </div>
         <div class="stat-card">
@@ -488,6 +484,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
   <script src="custom-ui.js"></script>
+  <script src="firebase-storage.js"></script>
   <script>
     function formatRupiah(n) {
       if (!n) return '0';
@@ -516,20 +513,8 @@
         return;
       }
 
-      const firebaseConfig = {
-        apiKey: "AIzaSyDWQG53tP2zKILTwPSJQpiVzFNyvYLxLqw",
-        authDomain: "ricebowlmonst.firebaseapp.com",
-        databaseURL: "https://ricebowlmonst-default-rtdb.firebaseio.com",
-        projectId: "ricebowlmonst",
-        storageBucket: "ricebowlmonst.firebasestorage.app",
-        messagingSenderId: "723669558962",
-        appId: "1:723669558962:web:c17a1a4683a86cc5a88bab",
-        measurementId: "G-1G3JF6ZFRP"
-      };
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      const db = firebase.database();
+      // [DIUBAH] Gunakan initRbmDB dari custom-ui.js
+      const db = initRbmDB();
 
       const outletSel = document.getElementById('outlet');
       const cashierSel = document.getElementById('cashier'); // [BARU]
@@ -566,21 +551,25 @@
       // [BARU] Fungsi untuk mengisi filter outlet berdasarkan pengaturan
       function populateOutletFilter() {
         const activeOutlets = JSON.parse(localStorage.getItem('rbm_active_outlets') || '[]');
-        const allOutlets = JSON.parse(localStorage.getItem('rbm_outlets') || '["sidoarjo", "surabaya"]');
+        let allOutlets = JSON.parse(localStorage.getItem('rbm_outlets') || '[]');
+        if (!Array.isArray(allOutlets) || allOutlets.length === 0) allOutlets = ['sidoarjo', 'surabaya'];
         
         // Gunakan outlet aktif jika ada, jika tidak, gunakan semua outlet sebagai fallback
         const outletsToDisplay = activeOutlets.length > 0 ? activeOutlets : allOutlets;
 
         outletSel.innerHTML = ''; // Hapus opsi yang ada
+        const outletNames = JSON.parse(localStorage.getItem('rbm_outlet_names') || '{}');
 
         if (outletsToDisplay.length === 0) {
           outletSel.innerHTML = '<option disabled>Tidak ada outlet</option>';
           btnRefresh.disabled = true;
         } else {
           outletsToDisplay.forEach(outlet => {
+            if (typeof outlet !== 'string') outlet = String(outlet.id || outlet);
+            if (!outlet) return;
             const option = document.createElement('option');
             option.value = outlet;
-            option.textContent = outlet.charAt(0).toUpperCase() + outlet.slice(1);
+            option.textContent = outletNames[outlet] || (outlet.charAt(0).toUpperCase() + outlet.slice(1));
             outletSel.appendChild(option);
           });
         }
@@ -775,6 +764,12 @@
         });
 
         statCount.textContent = String(orders.length);
+
+        const outletsData = JSON.parse(localStorage.getItem('rbm_outlets_data') || '[]');
+        const currentOutletData = outletsData.find(o => o.id === outlet) || {};
+        const ppnLabel = currentOutletData.ppn !== undefined ? currentOutletData.ppn : 10;
+        const taxLabelEl = document.getElementById('stat-tax-label');
+        if (taxLabelEl) taxLabelEl.textContent = `PPN (${ppnLabel}%)`;
         
         // Update Tampilan Statistik Baru
         statItemSales.textContent = formatRupiah(totalItemSales);
@@ -1067,6 +1062,11 @@
         let snap;
         let startRange = lastClosed + 1;
         let endRange = now;
+        
+        const outletsData = JSON.parse(localStorage.getItem('rbm_outlets_data') || '[]');
+        const currentOutletData = outletsData.find(o => o.id === outlet) || {};
+        const ppnLabel = currentOutletData.ppn !== undefined ? currentOutletData.ppn : 10;
+        
         if (applyFilters) {
           // Gabungkan tanggal + waktu dari input
           const tf = timeFrom && timeFrom.value ? timeFrom.value : '00:00';
@@ -1290,7 +1290,7 @@
         content += fmtRow('Total', totalTx, totalGrandTotal);
 
         content += centerText('TAX');
-        content += fmtRow('PPN 10%', '', totalTax);
+        content += fmtRow(`PPN ${ppnLabel}%`, '', totalTax);
 
         content += separator;
         content += fmtRow('Grand Total', '', totalGrandTotal);
